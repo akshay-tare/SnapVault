@@ -98,7 +98,8 @@ Most screenshot apps only search filenames. **SnapVault reads the actual words i
 - **No accounts or subscriptions** — No sign-in walls, no upsells, no telemetry.
 - **Originals stay safe** — Importing copies your screenshots into your chosen library folder without moving or deleting the originals.
 - **Trash before delete** — Removed screenshots go to Trash first, and permanent deletion always asks for confirmation.
-- **Honest about protection** — SnapVault does not password-protect your library folder yet. For extra security, turn on your computer's built-in drive encryption (such as BitLocker on Windows).
+- **Honest about protection** — SnapVault does not password-protect your library folder yet. For extra security, turn on your computer's built-in drive encryption (BitLocker on Windows, FileVault on macOS, or full-disk encryption on Linux).
+- **Legal** — Read the [Privacy Policy](https://akshay-tare.github.io/SnapVault/privacy.html) and [Terms of Use](https://akshay-tare.github.io/SnapVault/terms.html).
 
 ---
 
@@ -127,10 +128,11 @@ cargo test --manifest-path src-tauri/Cargo.toml
 pnpm tauri build
 ```
 
-For local offline text recognition on Windows, install Tesseract:
+For local offline text recognition on Windows, install Tesseract and optionally stage it for bundling:
 
 ```powershell
 winget install UB-Mannheim.TesseractOCR
+powershell -ExecutionPolicy Bypass -File scripts/prepare-ocr-windows.ps1
 ```
 
 See [src-tauri/resources/ocr/README.md](src-tauri/resources/ocr/README.md) for details.
@@ -141,7 +143,7 @@ See [src-tauri/resources/ocr/README.md](src-tauri/resources/ocr/README.md) for d
 
 <div align="center">
 
-Released under the [MIT License](LICENSE).  
+[Website](https://akshay-tare.github.io/SnapVault/) · [Privacy Policy](https://akshay-tare.github.io/SnapVault/privacy.html) · [Terms of Use](https://akshay-tare.github.io/SnapVault/terms.html) · [MIT License](LICENSE)  
 Built with care for fast, private screenshot organization.  
 Enjoying SnapVault? [☕ Buy me a coffee](https://buymeacoffee.com/akshaytare).
 
