@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Copy, RefreshCw, Trash2 } from "lucide-react";
+import { Copy, FolderKanban, RefreshCw, Tag, Trash2 } from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient } from "@/shared/ipc/client";
-import type { DuplicateGroupDto, ScreenshotSummary } from "@/shared/ipc/types";
+import type { CollectionDto, DuplicateGroupDto, ScreenshotSummary } from "@/shared/ipc/types";
 import { formatDateTime, formatFileSize } from "@/shared/lib/format";
 
 interface SimilarGroup {
@@ -14,15 +14,26 @@ interface SimilarGroup {
 
 interface DuplicatesPageProps {
   refreshToken: number;
+  collections?: CollectionDto[];
   onChanged: () => void;
+  onNotify?: (msg: string) => void;
 }
 
-export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps) {
+export function DuplicatesPage({
+  refreshToken,
+  collections = [],
+  onChanged,
+  onNotify,
+}: DuplicatesPageProps) {
   const [mode, setMode] = useState<"exact" | "similar">("exact");
   const [groups, setGroups] = useState<DuplicateGroupDto[]>([]);
   const [similarGroups, setSimilarGroups] = useState<SimilarGroup[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [tagDraft, setTagDraft] = useState("");
+  const [newColName, setNewColName] = useState("");
+  const [selectedColId, setSelectedColId] = useState("");
+  const [applying, setApplying] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -50,10 +61,65 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
     });
   };
 
+  const toggleGroup = (items: ScreenshotSummary[]) => {
+    const ids = items.map((i) => i.id);
+    const allSelected = ids.every((id) => selectedIds.has(id));
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (allSelected) next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const handleTagSelected = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const tag = tagDraft.trim();
+    if (!tag || selectedIds.size === 0 || applying) return;
+    setApplying(true);
+    try {
+      const ids = Array.from(selectedIds);
+      for (const id of ids) {
+        await ipcClient.addTag(id, tag);
+      }
+      setTagDraft("");
+      onNotify?.(`Tagged ${ids.length} screenshot${ids.length === 1 ? "" : "s"} with "${tag}"`);
+      onChanged();
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const handleAddToCollection = async () => {
+    if (selectedIds.size === 0 || applying) return;
+    const ids = Array.from(selectedIds);
+    setApplying(true);
+    try {
+      let targetColId = selectedColId;
+      let targetName = collections.find((c) => c.id === targetColId)?.name ?? "collection";
+      if (!targetColId && newColName.trim()) {
+        const created = await ipcClient.createCollection(newColName.trim());
+        targetColId = created.id;
+        targetName = created.name;
+        setNewColName("");
+      }
+      if (!targetColId) return;
+      await ipcClient.addToCollection(targetColId, ids);
+      onNotify?.(`Added ${ids.length} screenshot${ids.length === 1 ? "" : "s"} to "${targetName}"`);
+      onChanged();
+    } finally {
+      setApplying(false);
+    }
+  };
+
   const handleTrashSelected = async () => {
     if (selectedIds.size === 0) return;
-    await ipcClient.moveToTrash(Array.from(selectedIds));
+    const ids = Array.from(selectedIds);
+    await ipcClient.moveToTrash(ids);
     setSelectedIds(new Set());
+    onNotify?.(`Moved ${ids.length} screenshot${ids.length === 1 ? "" : "s"} to Trash`);
     onChanged();
     await load();
   };
@@ -106,14 +172,82 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
             <button
               type="button"
               onClick={() => void handleTrashSelected()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--danger)] px-3 text-sm font-medium text-white hover:opacity-90"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--danger)] px-3 text-xs font-medium text-white hover:opacity-90"
             >
-              <Trash2 className="h-4 w-4" />
-              Move {selectedIds.size} to trash
+              <Trash2 className="h-3.5 w-3.5" />
+              Trash {selectedIds.size}
             </button>
           )}
         </div>
       </div>
+
+      {/* Batch tag / group toolbar when screenshots are selected */}
+      {selectedIds.size > 0 && (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--primary)]/25 bg-[var(--selected-bg)] px-6 py-2.5 text-xs">
+          <span className="tabular font-semibold text-[var(--text-primary)]">
+            {selectedIds.size} selected
+          </span>
+
+          <form onSubmit={(e) => void handleTagSelected(e)} className="flex items-center gap-1.5">
+            <Tag className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+            <input
+              type="text"
+              value={tagDraft}
+              onChange={(e) => setTagDraft(e.target.value)}
+              placeholder="Add tag…"
+              className="h-7.5 w-36 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2 text-xs text-[var(--text-primary)]"
+            />
+            <button
+              type="submit"
+              disabled={!tagDraft.trim() || applying}
+              className="h-7.5 rounded-md bg-[var(--primary)] px-2.5 font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)] disabled:opacity-50"
+            >
+              Apply tag
+            </button>
+          </form>
+
+          <div className="flex items-center gap-1.5">
+            <FolderKanban className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+            <select
+              value={selectedColId}
+              onChange={(e) => setSelectedColId(e.target.value)}
+              className="h-7.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2 text-xs text-[var(--text-primary)]"
+            >
+              <option value="">New collection…</option>
+              {collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            {!selectedColId && (
+              <input
+                type="text"
+                value={newColName}
+                onChange={(e) => setNewColName(e.target.value)}
+                placeholder="Group name…"
+                className="h-7.5 w-36 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2 text-xs text-[var(--text-primary)]"
+              />
+            )}
+            <button
+              type="button"
+              disabled={(!selectedColId && !newColName.trim()) || applying}
+              onClick={() => void handleAddToCollection()}
+              className="h-7.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
+            >
+              Group
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSelectedIds(new Set())}
+            className="ml-auto text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 space-y-4 overflow-y-auto p-6">
         {loading ? (
@@ -163,13 +297,24 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
               key={group.blobHash}
               className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4"
             >
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="text-sm font-semibold text-[var(--text-primary)]">
                   {group.itemCount} identical copies
                 </div>
-                <div className="tabular text-xs text-[var(--text-secondary)]">
-                  {formatFileSize(group.sizeBytes)} each ·{" "}
-                  {formatFileSize(group.logicalDuplicateBytes)} in extra copies
+                <div className="flex items-center gap-3">
+                  <div className="tabular text-xs text-[var(--text-secondary)]">
+                    {formatFileSize(group.sizeBytes)} each ·{" "}
+                    {formatFileSize(group.logicalDuplicateBytes)} in extra copies
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.items)}
+                    className="rounded border border-[var(--border)] bg-[var(--canvas)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                  >
+                    {group.items.every((i) => selectedIds.has(i.id))
+                      ? "Deselect group"
+                      : "Select group"}
+                  </button>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -218,12 +363,21 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
               key={group.anchorHash}
               className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4"
             >
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="text-sm font-semibold text-[var(--text-primary)]">
                   {group.itemCount} possibly similar images
                 </div>
-                <div className="text-xs text-[var(--text-secondary)]">
-                  Looks similar
+                <div className="flex items-center gap-3">
+                  <div className="text-xs text-[var(--text-secondary)]">Looks similar</div>
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.items)}
+                    className="rounded border border-[var(--border)] bg-[var(--canvas)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                  >
+                    {group.items.every((i) => selectedIds.has(i.id))
+                      ? "Deselect group"
+                      : "Select group"}
+                  </button>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">

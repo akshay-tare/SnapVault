@@ -517,7 +517,9 @@ export function App() {
       return (
         <DuplicatesPage
           refreshToken={refreshToken}
+          collections={collections}
           onChanged={() => dispatch(bumpRefresh())}
+          onNotify={showToast}
         />
       );
     }
