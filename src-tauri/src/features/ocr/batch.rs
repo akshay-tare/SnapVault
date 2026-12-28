@@ -1,3 +1,9 @@
+//! Non-blocking background batch OCR worker.
+//!
+//! Executes local Tesseract subprocesses completely outside the SQLite `AppState`
+//! mutex so browsing, searching, and pagination remain responsive during large scans.
+//! Controlled by atomic flags (`BATCH_RUNNING`, `BATCH_CANCEL`) for safe cancellation.
+
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};

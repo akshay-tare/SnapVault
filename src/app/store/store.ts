@@ -1,3 +1,8 @@
+/**
+ * Global Redux store for transient cross-screen UI state only.
+ * Durable domain state (screenshots, tags, collections, jobs, settings)
+ * always lives in SQLite and is fetched via `src/shared/ipc/client.ts`.
+ */
 import { configureStore, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { useDispatch, useSelector, type TypedUseSelectorHook } from "react-redux";
 

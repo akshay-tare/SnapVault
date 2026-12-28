@@ -1,3 +1,10 @@
+/**
+ * Lazy-loading screenshot renderer backed by Tauri's async, lock-free image worker.
+ *
+ * Uses an in-memory cache keyed by `${id}:${variant}` and an `IntersectionObserver`
+ * (`rootMargin: 240px`) so switching pages only decodes visible thumbnails instead
+ * of mounting all 100 images at once.
+ */
 import { useEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";

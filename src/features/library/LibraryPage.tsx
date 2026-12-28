@@ -1,3 +1,8 @@
+/**
+ * Primary screenshot library view supporting Grid, List, and day-grouped Timeline modes,
+ * numbered pagination, category/tag/file-type filters, batch actions, and platform-native
+ * multi-selection (`Ctrl`/`Cmd` + Click, `Shift` + Click, `Ctrl`/`Cmd` + `A`, `Esc`).
+ */
 import { useEffect, useRef, useState } from "react";
 import { Calendar, Grid3X3, List, RotateCcw, Star, Trash2, Upload, X } from "lucide-react";
 import {

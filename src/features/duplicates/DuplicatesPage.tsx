@@ -1,3 +1,8 @@
+/**
+ * Duplicate review screen supporting both exact matching copies (SHA-256) and
+ * possibly similar screenshots (64-bit perceptual dHash). Includes per-group
+ * selection plus batch tagging, grouping into collections, and Trash with Undo.
+ */
 import { useEffect, useState } from "react";
 import { Copy, FolderKanban, RefreshCw, Tag, Trash2 } from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";

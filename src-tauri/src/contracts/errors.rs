@@ -1,3 +1,6 @@
+//! Structured error types serialized across the Tauri IPC boundary.
+//! Every error includes a correlation ID so support diagnostics stay privacy-safe.
+
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

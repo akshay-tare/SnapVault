@@ -1,3 +1,9 @@
+//! Derived SQLite FTS5 full-text search index synchronization and safe query building.
+//!
+//! Trashed screenshots are excluded from the live `screenshot_search` table so
+//! default searches never leak deleted items. All user input passes through
+//! `build_safe_fts_query` before binding to `MATCH` to prevent operator injection.
+
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::contracts::AppResult;

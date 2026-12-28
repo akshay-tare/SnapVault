@@ -1,3 +1,8 @@
+//! Deterministic rule-based screenshot categorization.
+//!
+//! Evaluates QR presence, filenames, extracted OCR text, user-edited text, and
+//! notes in priority order. Always preserves rows marked `assignment_type = 'manual'`.
+
 use rusqlite::{params, Connection};
 
 use crate::contracts::AppResult;

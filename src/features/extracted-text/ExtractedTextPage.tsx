@@ -1,3 +1,10 @@
+/**
+ * Full-height two-pane OCR reading and editing workspace.
+ *
+ * Displays a searchable/filterable screenshot list on the left, side-by-side image
+ * preview and detected text on the right (both expandable to full screen), editable
+ * searchable corrections that preserve raw OCR, and background "Scan all text" controls.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import {

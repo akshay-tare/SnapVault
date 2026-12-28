@@ -1,3 +1,10 @@
+//! Consistent, WAL-safe snapshot backups and staged restores.
+//!
+//! Backups use SQLite `VACUUM INTO` and record SHA-256 checksums for the database
+//! snapshot and every managed blob inside `manifest.json`. Restores always validate
+//! all checksums and require an empty destination directory so the active library
+//! can never be overwritten or corrupted.
+
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};

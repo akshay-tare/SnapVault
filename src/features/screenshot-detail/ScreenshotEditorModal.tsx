@@ -1,3 +1,10 @@
+/**
+ * Non-destructive HTML5 Canvas screenshot editor and redaction modal.
+ *
+ * Supports opaque black redaction (permanently replaces underlying pixels on export),
+ * highlight rectangles, outline boxes, 90° rotation, and undo. Saves flattened output
+ * either as a new library copy or a downloaded PNG — never modifying the original file.
+ */
 import { useEffect, useRef, useState } from "react";
 import { Download, Highlighter, RotateCw, Save, Square, Undo2, X } from "lucide-react";
 import { ipcClient } from "@/shared/ipc/client";

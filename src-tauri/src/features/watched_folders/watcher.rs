@@ -1,3 +1,9 @@
+//! Background filesystem watcher (`notify`) and non-blocking startup reconciliation.
+//!
+//! Monitors enabled watch roots outside the managed library folder, skips already
+//! imported paths recorded in `import_sources`, and flushes pending files in small
+//! 5-file chunks with a brief yield so the SQLite lock never starves UI queries.
+
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};

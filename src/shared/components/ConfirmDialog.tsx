@@ -1,3 +1,7 @@
+/**
+ * Accessible confirmation modal replacing browser `window.confirm`.
+ * Focuses the Cancel button by default to prevent accidental destructive actions.
+ */
 import { useEffect, useRef } from "react";
 
 interface ConfirmDialogProps {

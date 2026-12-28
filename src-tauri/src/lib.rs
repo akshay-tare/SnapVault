@@ -1,3 +1,11 @@
+//! SnapVault native core (Tauri 2 + Rust + SQLite/FTS5).
+//!
+//! Ownership boundaries:
+//! - `app/` manages bootstrap configuration and the active library mutex.
+//! - `commands/` exposes thin, typed IPC adapters to the React frontend.
+//! - `features/` holds domain logic (import, library, search, OCR, QR, backups, etc.).
+//! - `infrastructure/` owns SQLite connections/migrations, blob storage, and imaging.
+
 pub mod app;
 pub mod commands;
 pub mod contracts;
