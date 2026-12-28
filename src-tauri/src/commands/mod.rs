@@ -761,3 +761,54 @@ pub fn restore_backup(
     let _ = app.emit("library:changed", &dto.library_id);
     Ok(dto)
 }
+
+#[tauri::command]
+pub fn import_image_bytes(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    filename: String,
+    data_base64: String,
+) -> AppResult<ImportBatchResult> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data_base64.trim())
+        .map_err(|_| AppError::invalid_input("Invalid clipboard image payload."))?;
+    if bytes.is_empty() {
+        return Err(AppError::invalid_input("Clipboard image is empty."));
+    }
+    if bytes.len() as u64 > crate::infrastructure::filesystem::MAX_IMAGE_BYTES {
+        return Err(AppError::unsupported_image("Clipboard image exceeds 100 MB limit."));
+    }
+
+    let safe_name: String = filename
+        .chars()
+        .filter(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | ' '))
+        .collect();
+    let final_name = if safe_name.trim().is_empty() {
+        "clipboard-screenshot.png".to_string()
+    } else {
+        safe_name
+    };
+
+    let tmp_dir = std::env::temp_dir().join("snapvault-clipboard");
+    std::fs::create_dir_all(&tmp_dir)?;
+    let tmp_path = tmp_dir.join(format!("{}-{final_name}", uuid::Uuid::new_v4()));
+    std::fs::write(&tmp_path, &bytes)?;
+
+    let mut guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_mut().ok_or_else(AppError::library_not_initialized)?;
+
+    let res = imports::import_files(
+        &mut lib.conn,
+        &lib.paths,
+        &[tmp_path.to_string_lossy().to_string()],
+        "manual",
+    );
+    let _ = std::fs::remove_file(&tmp_path);
+
+    let result = res?;
+    let _ = app.emit("library:changed", &lib.id);
+    Ok(result)
+}

@@ -62,6 +62,7 @@ pub fn run() {
             commands::create_backup,
             commands::validate_backup,
             commands::restore_backup,
+            commands::import_image_bytes,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SnapVault desktop application");

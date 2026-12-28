@@ -13,6 +13,7 @@ import {
   useAppSelector,
   type SortKey,
 } from "@/app/store/store";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient } from "@/shared/ipc/client";
 import type { CategoryDto, ScreenshotSummary, TagDto } from "@/shared/ipc/types";
@@ -68,6 +69,7 @@ export function LibraryPage({
 
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [groupByDay, setGroupByDay] = useState(false);
+  const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
 
   const hasFilters = Boolean(activeCategoryId || activeTagId || activeFormat);
 
@@ -95,12 +97,13 @@ export function LibraryPage({
     onChanged();
   };
 
-  const handleBatchPurge = async () => {
+  const handleBatchPurge = () => {
     if (checkedIds.size === 0) return;
-    const ok = window.confirm(
-      `Permanently delete ${checkedIds.size} screenshot(s) from your library? External source files are never deleted.`,
-    );
-    if (!ok) return;
+    setConfirmPurgeOpen(true);
+  };
+
+  const confirmBatchPurge = async () => {
+    setConfirmPurgeOpen(false);
     await ipcClient.purgeItems(Array.from(checkedIds));
     setCheckedIds(new Set());
     onChanged();
@@ -589,6 +592,16 @@ export function LibraryPage({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmPurgeOpen}
+        title="Delete permanently?"
+        description={`Permanently delete ${checkedIds.size} screenshot(s) from your SnapVault library? External source files are never deleted.`}
+        confirmLabel="Delete permanently"
+        danger
+        onConfirm={() => void confirmBatchPurge()}
+        onCancel={() => setConfirmPurgeOpen(false)}
+      />
     </div>
   );
 }

@@ -171,6 +171,54 @@ export function App() {
       .finally(() => setBooting(false));
   }, []);
 
+  // Explicit Ctrl+V clipboard image import (never polls clipboard automatically)
+  useEffect(() => {
+    if (!isTauriRuntime() || !appState?.initialized) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          e.preventDefault();
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const result = typeof reader.result === "string" ? reader.result : "";
+            const base64 = result.includes(",") ? result.split(",")[1] : result;
+            if (!base64) return;
+            const ext = file.type.split("/")[1] || "png";
+            const ts = new Date().toISOString().replace(/[:.]/g, "-");
+            try {
+              const res = await ipcClient.importImageBytes(`clipboard-${ts}.${ext}`, base64);
+              showToast(
+                res.duplicates > 0
+                  ? "Clipboard image already in library (duplicate)"
+                  : "Pasted screenshot imported",
+              );
+              dispatch(bumpRefresh());
+            } catch {
+              showToast("Failed to import clipboard image.");
+            }
+          };
+          reader.readAsDataURL(file);
+          break;
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [appState?.initialized, dispatch]);
+
   // Listen to native library change events
   useEffect(() => {
     if (!isTauriRuntime()) return;

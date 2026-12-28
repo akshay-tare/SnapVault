@@ -16,6 +16,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
 import type { CategoryDto, ScreenshotDetail } from "@/shared/ipc/types";
@@ -49,6 +50,7 @@ export function ScreenshotInspector({
   const [savingNote, setSavingNote] = useState(false);
   const [savingCorrection, setSavingCorrection] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
+  const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -203,12 +205,14 @@ export function ScreenshotInspector({
     await load();
   };
 
-  const handlePurgeSingle = async () => {
+  const handlePurgeSingle = () => {
     if (!detail) return;
-    const ok = window.confirm(
-      `Permanently delete "${detail.summary.displayName}" from your library? External source files are never deleted.`,
-    );
-    if (!ok) return;
+    setConfirmPurgeOpen(true);
+  };
+
+  const confirmPurgeSingle = async () => {
+    if (!detail) return;
+    setConfirmPurgeOpen(false);
     const res = await ipcClient.purgeItems([detail.summary.id]);
     notify(
       `Deleted ${res.deletedCount} item (${formatFileSize(res.reclaimedBytes)} reclaimed)`,
@@ -602,6 +606,20 @@ export function ScreenshotInspector({
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmPurgeOpen}
+        title="Delete permanently?"
+        description={
+          detail
+            ? `Permanently delete "${detail.summary.displayName}" from your SnapVault library? External source files are never deleted.`
+            : ""
+        }
+        confirmLabel="Delete permanently"
+        danger
+        onConfirm={() => void confirmPurgeSingle()}
+        onCancel={() => setConfirmPurgeOpen(false)}
+      />
     </aside>
   );
 }

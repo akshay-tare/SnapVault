@@ -30,22 +30,34 @@ interface StorageUsage {
   totalScreenshots: number;
 }
 
+interface JobItem {
+  id: string;
+  kind: string;
+  state: string;
+  attempt: number;
+  maxAttempts: number;
+  safeErrorCode: string | null;
+}
+
 export function SettingsPage({ appState }: { appState: AppStateDto }) {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((s) => s.ui.theme);
   const [folders, setFolders] = useState<WatchFolder[]>([]);
   const [usage, setUsage] = useState<StorageUsage | null>(null);
+  const [jobs, setJobs] = useState<JobItem[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const load = async () => {
     if (!isTauriRuntime()) return;
     try {
-      const [wf, st] = await Promise.all([
+      const [wf, st, jb] = await Promise.all([
         ipcClient.listWatchFolders(),
         ipcClient.getStorageUsage(),
+        ipcClient.listJobs(20),
       ]);
       setFolders(wf);
       setUsage(st);
+      setJobs(jb);
     } catch {
       // ignore transient errors
     }
@@ -340,6 +352,58 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
               Restore from backup
             </button>
           </div>
+        </section>
+
+        <section className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Background jobs ({jobs.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="inline-flex h-7 items-center gap-1 rounded border border-[var(--border)] bg-[var(--canvas)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+            >
+              <RefreshCw className="h-3 w-3" /> Refresh
+            </button>
+          </div>
+          {jobs.length === 0 ? (
+            <p className="text-xs text-[var(--text-secondary)]">No background jobs recorded yet.</p>
+          ) : (
+            <div className="max-h-48 space-y-1.5 overflow-y-auto">
+              {jobs.map((job) => (
+                <div
+                  key={job.id}
+                  className="flex items-center justify-between gap-2 rounded border border-[var(--border-subtle)] bg-[var(--canvas)] px-2.5 py-1.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <span className="font-medium text-[var(--text-primary)]">{job.kind}</span>
+                    <span className="ml-2 text-[11px] text-[var(--text-muted)]">{job.state}</span>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    {(job.state === "failed" || job.state === "cancelled") && (
+                      <button
+                        type="button"
+                        onClick={() => void ipcClient.retryJob(job.id).then(load)}
+                        className="rounded px-2 py-0.5 text-[11px] font-medium text-[var(--primary)] hover:bg-[var(--selected-bg)]"
+                      >
+                        Retry
+                      </button>
+                    )}
+                    {job.state === "queued" && (
+                      <button
+                        type="button"
+                        onClick={() => void ipcClient.cancelJob(job.id).then(load)}
+                        className="rounded px-2 py-0.5 text-[11px] font-medium text-[var(--danger)] hover:bg-[var(--danger-bg)]"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4">

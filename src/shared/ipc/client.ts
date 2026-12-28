@@ -189,4 +189,7 @@ export const ipcClient = {
 
   restoreBackup: (backupDir: string, targetDir: string) =>
     invoke<AppStateDto>("restore_backup", { backupDir, targetDir }),
+
+  importImageBytes: (filename: string, dataBase64: string) =>
+    invoke<ImportBatchResult>("import_image_bytes", { filename, dataBase64 }),
 };
