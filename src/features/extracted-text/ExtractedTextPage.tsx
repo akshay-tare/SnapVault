@@ -10,6 +10,7 @@ import {
   Search,
   Sparkles,
   Square,
+  X,
 } from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
@@ -87,6 +88,16 @@ export function ExtractedTextPage({
   const [saving, setSaving] = useState(false);
   const [runningSingle, setRunningSingle] = useState(false);
   const [startingBatch, setStartingBatch] = useState(false);
+  const [rawFullscreen, setRawFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!rawFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setRawFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [rawFullscreen]);
 
   const load = async (showSpinner = false) => {
     if (showSpinner || !hasLoadedOnce) setLoading(true);
@@ -488,11 +499,22 @@ export function ExtractedTextPage({
                       <span className="text-xs font-semibold text-[var(--text-secondary)]">
                         Raw recognition
                       </span>
-                      {active.rawText && (
-                        <span className="tabular text-[11px] text-[var(--text-muted)]">
-                          {active.rawText.length} chars
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {active.rawText && (
+                          <span className="tabular text-[11px] text-[var(--text-muted)]">
+                            {active.rawText.length} chars
+                          </span>
+                        )}
+                        {active.rawText && (
+                          <button
+                            type="button"
+                            onClick={() => setRawFullscreen(true)}
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[var(--primary)] hover:bg-[var(--selected-bg)]"
+                          >
+                            <Maximize2 className="h-3 w-3" /> Full screen
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap p-3.5 font-sans text-[13px] leading-relaxed text-[var(--text-primary)]">
                       {active.rawText ||
@@ -533,6 +555,60 @@ export function ExtractedTextPage({
           )}
         </div>
       </div>
+
+      {/* Fullscreen raw text modal */}
+      {rawFullscreen && active && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Raw OCR text full screen"
+          className="fixed inset-0 z-50 flex flex-col bg-black/75 p-6 backdrop-blur-[1px]"
+          onClick={() => setRawFullscreen(false)}
+        >
+          <div
+            className="mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--canvas)] shadow-[var(--shadow-md)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-3">
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {active.displayName} — Raw recognition
+                </h2>
+                <p className="tabular text-[11px] text-[var(--text-muted)]">
+                  {wordCount} words · {active.rawText.length} chars
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopy(active.rawText)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExport()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]"
+                >
+                  <Download className="h-3.5 w-3.5" /> Export TXT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRawFullscreen(false)}
+                  aria-label="Close full screen text"
+                  className="rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap p-6 font-mono text-sm leading-relaxed text-[var(--text-primary)] select-text">
+              {active.rawText}
+            </pre>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
