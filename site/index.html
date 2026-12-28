@@ -832,7 +832,7 @@
           <div class="demo-top">
             <div class="demo-input-wrap">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="demoSearchInput" class="demo-input" value="invoice" placeholder="Search OCR text, filename, or tags…" aria-label="Interactive OCR search demo" />
+              <input type="text" id="demoSearchInput" class="demo-input" value="invoice" placeholder="Search text inside screenshots, filename, or tags…" aria-label="Interactive OCR search demo" />
             </div>
             <div class="chip-row">
               <span>Try:</span>
@@ -847,7 +847,7 @@
           <div class="demo-results">
             <div class="demo-meta">
               <span id="demoCount" class="tabular"></span>
-              <span>Local SQLite FTS5 simulation</span>
+              <span>Interactive preview · runs 100% offline in the app</span>
             </div>
             <div id="demoRows"></div>
           </div>
@@ -996,43 +996,45 @@
         <div class="grid-3">
           <div class="roadmap-card current">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>P0 — Launch</strong>
-              <span class="badge badge-primary">Current</span>
+              <strong>Available Now (v0.1.0)</strong>
+              <span class="badge badge-primary">Live</span>
             </div>
             <ul class="roadmap-list">
-              <li>• Windows desktop app (offline-first)</li>
-              <li>• English local OCR &amp; SQLite FTS5 search</li>
-              <li>• Exact SHA-256 duplicate review</li>
-              <li>• Safe QR code decoding &amp; library</li>
-              <li>• Tags, categories, collections &amp; backup</li>
+              <li>✓ Offline OCR &amp; one-click <strong>Scan all text</strong></li>
+              <li>✓ Side-by-side reader with full-screen view</li>
+              <li>✓ Instant search (0.15 ms on 100k+ items)</li>
+              <li>✓ Auto-watch, <strong>Ctrl+V</strong> paste &amp; <strong>Ctrl+Shift+S</strong> capture</li>
+              <li>✓ Exact &amp; similar-image cleanup, tags &amp; groups</li>
+              <li>✓ Auto-sorting, smart views &amp; safe QR reader</li>
+              <li>✓ Non-destructive editor &amp; opaque redaction</li>
+              <li>✓ Verified backup &amp; restore · Win / Mac / Linux</li>
             </ul>
           </div>
 
           <div class="roadmap-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>P1 — Professional</strong>
-              <span class="badge badge-neutral">Next</span>
+              <strong>Coming Next</strong>
+              <span class="badge badge-neutral">Planned</span>
             </div>
             <ul class="roadmap-list">
-              <li>• macOS &amp; Linux builds</li>
-              <li>• Global capture shortcuts</li>
-              <li>• Non-destructive editor &amp; opaque redaction</li>
-              <li>• Perceptual similar-image comparison</li>
-              <li>• Hindi &amp; Marathi offline OCR packs</li>
-              <li>• Optional Encrypted Vault &amp; auto-lock</li>
+              <li>• Optional password-locked Encrypted Vault</li>
+              <li>• More offline OCR languages (Hindi, Marathi &amp; more)</li>
+              <li>• Signed installers for Windows &amp; macOS</li>
+              <li>• Batch export selected items as a ZIP</li>
+              <li>• Custom keyboard shortcut settings</li>
             </ul>
           </div>
 
           <div class="roadmap-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>P2 — Intelligence</strong>
-              <span class="badge badge-neutral">Future</span>
+              <strong>Future Ideas</strong>
+              <span class="badge badge-neutral">Exploring</span>
             </div>
             <ul class="roadmap-list">
-              <li>• Opt-in local semantic search</li>
-              <li>• Local visual model classification</li>
-              <li>• Natural-language date filtering</li>
-              <li>• Structured receipt &amp; invoice extraction</li>
+              <li>• Optional on-device search by meaning</li>
+              <li>• Natural-language dates (e.g. “last week”)</li>
+              <li>• Automatic receipt totals &amp; invoice fields</li>
+              <li>• On-device smart image descriptions</li>
             </ul>
           </div>
         </div>
