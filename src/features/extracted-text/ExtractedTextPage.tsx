@@ -318,7 +318,7 @@ export function ExtractedTextPage({
               Select a screenshot to inspect or correct its text.
             </div>
           ) : (
-            <div className="max-w-3xl space-y-5">
+            <div className="space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
@@ -372,41 +372,61 @@ export function ExtractedTextPage({
                 </div>
               )}
 
-              <div>
-                <h3 className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                  Raw recognition
-                </h3>
-                <pre className="min-h-[96px] whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 font-sans text-sm text-[var(--text-primary)]">
-                  {active.rawText ||
-                    (active.status === "no_text"
-                      ? "OCR completed — no readable text detected in this screenshot."
-                      : "No raw OCR text available yet. Click Run OCR or Run OCR for all.")}
-                </pre>
-              </div>
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                {/* Image preview */}
+                <div className="flex flex-col">
+                  <h3 className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                    Screenshot preview
+                  </h3>
+                  <div className="flex h-[360px] w-full items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2">
+                    <ScreenshotImage
+                      id={active.screenshotId}
+                      alt={active.displayName}
+                      variant="original"
+                      className="max-h-full max-w-full rounded object-contain"
+                    />
+                  </div>
+                </div>
 
-              <div>
-                <label
-                  htmlFor="text-page-correction"
-                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
-                >
-                  My correction (searchable)
-                </label>
-                <textarea
-                  id="text-page-correction"
-                  rows={6}
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Enter corrected or transcribed text..."
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-3 text-sm text-[var(--text-primary)]"
-                />
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => void handleSave()}
-                  className="mt-2 rounded-md bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)] disabled:opacity-60"
-                >
-                  {saving ? "Saving..." : "Save correction"}
-                </button>
+                {/* Text & correction */}
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                      Raw recognition
+                    </h3>
+                    <pre className="max-h-[160px] min-h-[96px] overflow-y-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3.5 font-sans text-sm text-[var(--text-primary)]">
+                      {active.rawText ||
+                        (active.status === "no_text"
+                          ? "OCR completed — no readable text detected in this screenshot."
+                          : "No raw OCR text available yet. Click Run OCR or Run OCR for all.")}
+                    </pre>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="text-page-correction"
+                      className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
+                      My correction (searchable)
+                    </label>
+                    <textarea
+                      id="text-page-correction"
+                      rows={6}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder="Enter corrected or transcribed text..."
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-3 text-sm text-[var(--text-primary)]"
+                    />
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleSave()}
+                      className="mt-2 rounded-md bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                    >
+                      {saving ? "Saving..." : "Save correction"}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
