@@ -930,3 +930,13 @@ pub fn capture_primary_screen_into_library(
 pub fn capture_screen(app: AppHandle, state: State<'_, AppState>) -> AppResult<ImportBatchResult> {
     capture_primary_screen_into_library(&app, &state)
 }
+
+#[tauri::command]
+pub fn start_batch_ocr(app: AppHandle, state: State<'_, AppState>) -> AppResult<usize> {
+    crate::features::ocr::batch::start_batch_ocr(app, &state)
+}
+
+#[tauri::command]
+pub fn cancel_batch_ocr() {
+    crate::features::ocr::batch::cancel_batch_ocr();
+}

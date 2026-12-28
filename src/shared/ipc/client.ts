@@ -217,4 +217,8 @@ export const ipcClient = {
   deleteSmartCollection: (id: string) => invoke<void>("delete_smart_collection", { id }),
 
   captureScreen: () => invoke<ImportBatchResult>("capture_screen"),
+
+  startBatchOcr: () => invoke<number>("start_batch_ocr"),
+
+  cancelBatchOcr: () => invoke<void>("cancel_batch_ocr"),
 };

@@ -85,6 +85,8 @@ pub fn run() {
             commands::create_smart_collection,
             commands::delete_smart_collection,
             commands::capture_screen,
+            commands::start_batch_ocr,
+            commands::cancel_batch_ocr,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SnapVault desktop application");

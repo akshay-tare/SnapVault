@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
-import { Copy, Download, FileText, RefreshCw } from "lucide-react";
+import { Copy, Download, FileText, RefreshCw, Sparkles, Square } from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
 import { formatDateTime } from "@/shared/lib/format";
+
+export interface OcrProgressState {
+  active: boolean;
+  processed: number;
+  total: number;
+  succeeded: number;
+  failed: number;
+  currentFile: string;
+  cancelled: boolean;
+}
 
 interface ExtractedTextItem {
   screenshotId: string;
@@ -16,10 +26,12 @@ interface ExtractedTextItem {
 
 export function ExtractedTextPage({
   refreshToken,
+  ocrProgress,
   onChanged,
   onNotify,
 }: {
   refreshToken: number;
+  ocrProgress: OcrProgressState;
   onChanged: () => void;
   onNotify: (msg: string) => void;
 }) {
@@ -78,6 +90,28 @@ export function ExtractedTextPage({
     }
   };
 
+  const handleRunAllOcr = async () => {
+    try {
+      const count = await ipcClient.startBatchOcr();
+      if (count === 0) {
+        onNotify("All screenshots already have OCR extracted");
+      } else {
+        onNotify(`Started background OCR for ${count} screenshot(s)`);
+      }
+    } catch (err) {
+      const msg =
+        typeof err === "object" && err !== null && "safeMessage" in err
+          ? String((err as { safeMessage: string }).safeMessage)
+          : "Could not start batch OCR";
+      onNotify(msg);
+    }
+  };
+
+  const handleCancelAllOcr = async () => {
+    await ipcClient.cancelBatchOcr();
+    onNotify("Stopping OCR after current image…");
+  };
+
   const handleExport = async () => {
     if (!active || !isTauriRuntime()) return;
     const content = active.correctedText || active.rawText;
@@ -97,32 +131,88 @@ export function ExtractedTextPage({
     onNotify("Text copied");
   };
 
+  const pct =
+    ocrProgress.total > 0
+      ? Math.min(100, Math.round((ocrProgress.processed / ocrProgress.total) * 100))
+      : 0;
+
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-6 py-3.5">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-3.5">
         <div>
           <h1 className="text-xl font-semibold text-[var(--text-primary)]">Extracted text</h1>
           <p className="text-xs text-[var(--text-secondary)]">
             Two-pane local OCR reading workspace. User corrections never overwrite raw OCR.
           </p>
         </div>
-        <div className="inline-flex overflow-hidden rounded-md border border-[var(--border)] text-xs">
-          {(["all", "extracted", "failed"] as const).map((f) => (
+
+        <div className="flex items-center gap-2.5">
+          {ocrProgress.active ? (
             <button
-              key={f}
               type="button"
-              onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 font-medium capitalize ${
-                filter === f
-                  ? "bg-[var(--selected-bg)] text-[var(--primary)]"
-                  : "bg-[var(--canvas)] text-[var(--text-secondary)] hover:bg-[var(--surface)]"
-              }`}
+              onClick={() => void handleCancelAllOcr()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--danger)] px-3 text-xs font-medium text-white hover:opacity-90"
             >
-              {f}
+              <Square className="h-3 w-3 fill-current" />
+              Stop OCR
             </button>
-          ))}
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleRunAllOcr()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Run OCR for all
+            </button>
+          )}
+
+          <div className="inline-flex overflow-hidden rounded-md border border-[var(--border)] text-xs">
+            {(["all", "extracted", "failed"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                className={`px-3 py-1.5 font-medium capitalize ${
+                  filter === f
+                    ? "bg-[var(--selected-bg)] text-[var(--primary)]"
+                    : "bg-[var(--canvas)] text-[var(--text-secondary)] hover:bg-[var(--surface)]"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Live batch OCR progress banner */}
+      {ocrProgress.active && (
+        <div className="shrink-0 border-b border-[var(--primary)]/25 bg-[var(--selected-bg)] px-6 py-3">
+          <div className="mb-1.5 flex items-center justify-between gap-4 text-xs">
+            <div className="flex min-w-0 items-center gap-2">
+              <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--primary)]" />
+              <span className="tabular font-semibold text-[var(--text-primary)]">
+                Extracting text: {ocrProgress.processed} / {ocrProgress.total} ({pct}%)
+              </span>
+              {ocrProgress.currentFile && (
+                <span className="truncate text-[var(--text-secondary)]">
+                  · {ocrProgress.currentFile}
+                </span>
+              )}
+            </div>
+            <div className="tabular shrink-0 text-[11px] text-[var(--text-secondary)]">
+              {ocrProgress.succeeded} ok · {ocrProgress.failed} failed
+            </div>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
+            <div
+              className="h-full rounded-full bg-[var(--primary)] transition-all duration-200"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left list */}

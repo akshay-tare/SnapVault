@@ -37,7 +37,10 @@ import {
   useAppSelector,
 } from "@/app/store/store";
 import { DuplicatesPage } from "@/features/duplicates/DuplicatesPage";
-import { ExtractedTextPage } from "@/features/extracted-text/ExtractedTextPage";
+import {
+  ExtractedTextPage,
+  type OcrProgressState,
+} from "@/features/extracted-text/ExtractedTextPage";
 import { LibraryPage } from "@/features/library/LibraryPage";
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
 import {
@@ -123,6 +126,15 @@ export function App() {
     total: number;
     currentFile: string;
   }>({ active: false, processed: 0, total: 0, currentFile: "" });
+  const [ocrProgress, setOcrProgress] = useState<OcrProgressState>({
+    active: false,
+    processed: 0,
+    total: 0,
+    succeeded: 0,
+    failed: 0,
+    currentFile: "",
+    cancelled: false,
+  });
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Sync theme to document root
@@ -243,11 +255,12 @@ export function App() {
     return () => window.removeEventListener("paste", onPaste);
   }, [appState?.initialized, dispatch]);
 
-  // Listen to native library change and background sync progress events
+  // Listen to native library change, sync progress, and batch OCR progress events
   useEffect(() => {
     if (!isTauriRuntime()) return;
     let unlistenLib: (() => void) | undefined;
     let unlistenSync: (() => void) | undefined;
+    let unlistenOcr: (() => void) | undefined;
     listen("library:changed", () => {
       dispatch(bumpRefresh());
     })
@@ -267,9 +280,17 @@ export function App() {
         unlistenSync = fn;
       })
       .catch(() => undefined);
+    listen<OcrProgressState>("ocr:progress", (event) => {
+      setOcrProgress(event.payload);
+    })
+      .then((fn) => {
+        unlistenOcr = fn;
+      })
+      .catch(() => undefined);
     return () => {
       if (unlistenLib) unlistenLib();
       if (unlistenSync) unlistenSync();
+      if (unlistenOcr) unlistenOcr();
     };
   }, [dispatch]);
 
@@ -504,6 +525,7 @@ export function App() {
       return (
         <ExtractedTextPage
           refreshToken={refreshToken}
+          ocrProgress={ocrProgress}
           onChanged={() => dispatch(bumpRefresh())}
           onNotify={showToast}
         />
@@ -738,9 +760,31 @@ export function App() {
         )}
       </div>
 
-      {/* Bottom sync status bar */}
+      {/* Bottom sync / OCR status bar */}
       <footer className="flex h-7 shrink-0 items-center justify-between border-t border-[var(--border)] bg-[var(--surface)] px-4 text-[11px] text-[var(--text-secondary)]">
-        {syncState.active ? (
+        {ocrProgress.active ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <RefreshCw className="h-3 w-3 shrink-0 animate-spin text-[var(--primary)]" />
+            <span className="tabular font-medium text-[var(--text-primary)]">
+              OCR {ocrProgress.processed} / {ocrProgress.total}
+            </span>
+            <div className="h-1.5 w-36 overflow-hidden rounded-full bg-[var(--border-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--primary)] transition-all duration-200"
+                style={{
+                  width: `${
+                    ocrProgress.total > 0
+                      ? Math.min(100, Math.round((ocrProgress.processed / ocrProgress.total) * 100))
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+            {ocrProgress.currentFile && (
+              <span className="truncate text-[var(--text-muted)]">{ocrProgress.currentFile}</span>
+            )}
+          </div>
+        ) : syncState.active ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <RefreshCw className="h-3 w-3 shrink-0 animate-spin text-[var(--primary)]" />
             <span className="tabular font-medium text-[var(--text-primary)]">
