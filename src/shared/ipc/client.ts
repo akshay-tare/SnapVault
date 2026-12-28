@@ -122,4 +122,48 @@ export const ipcClient = {
     }>("get_storage_usage"),
 
   clearThumbnailCache: () => invoke<number>("clear_thumbnail_cache"),
+
+  listExtractedTextItems: (statusFilter?: "extracted" | "failed") =>
+    invoke<
+      {
+        screenshotId: string;
+        displayName: string;
+        importedAt: number;
+        status: string;
+        rawText: string;
+        correctedText: string | null;
+      }[]
+    >("list_extracted_text_items", { statusFilter }),
+
+  listQrLibraryItems: () =>
+    invoke<
+      {
+        id: string;
+        screenshotId: string;
+        displayName: string;
+        payloadText: string;
+        payloadType: "url" | "text" | "unknown";
+        symbology: string;
+        decodedAt: number;
+      }[]
+    >("list_qr_library_items"),
+
+  listJobs: (limit?: number) =>
+    invoke<
+      {
+        id: string;
+        screenshotId: string | null;
+        kind: string;
+        state: string;
+        attempt: number;
+        maxAttempts: number;
+        safeErrorCode: string | null;
+        createdAt: number;
+        updatedAt: number;
+      }[]
+    >("list_jobs", { limit }),
+
+  retryJob: (jobId: string) => invoke<void>("retry_job", { jobId }),
+
+  cancelJob: (jobId: string) => invoke<void>("cancel_job", { jobId }),
 };

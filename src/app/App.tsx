@@ -30,6 +30,7 @@ import {
   useAppSelector,
 } from "@/app/store/store";
 import { DuplicatesPage } from "@/features/duplicates/DuplicatesPage";
+import { ExtractedTextPage } from "@/features/extracted-text/ExtractedTextPage";
 import { LibraryPage } from "@/features/library/LibraryPage";
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
 import {
@@ -37,6 +38,7 @@ import {
   CollectionsPage,
   TagsPage,
 } from "@/features/organization/OrganizationPages";
+import { QrCodesPage } from "@/features/qr-codes/QrCodesPage";
 import { ScreenshotInspector } from "@/features/screenshot-detail/ScreenshotInspector";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { LogoMark } from "@/shared/components/LogoMark";
@@ -242,13 +244,7 @@ export function App() {
   }, [loadMeta, refreshToken]);
 
   // Load list of screenshots for current route
-  const isGalleryRoute =
-    route === "all" ||
-    route === "recent" ||
-    route === "favorites" ||
-    route === "text" ||
-    route === "qr" ||
-    route === "trash";
+  const isGalleryRoute = route === "all" || route === "recent" || route === "favorites" || route === "trash";
 
   useEffect(() => {
     if (!appState?.initialized || !isGalleryRoute || !isTauriRuntime()) return;
@@ -262,8 +258,6 @@ export function App() {
           query: searchQuery || undefined,
           favoritesOnly: route === "favorites" || undefined,
           onlyTrashed: route === "trash" || undefined,
-          hasOcr: route === "text" || undefined,
-          hasQr: route === "qr" || undefined,
           categoryId: activeCategoryId || undefined,
           tagId: activeTagId || undefined,
           collectionId: activeCollectionId || undefined,
@@ -397,6 +391,18 @@ export function App() {
         />
       );
     }
+    if (route === "text") {
+      return (
+        <ExtractedTextPage
+          refreshToken={refreshToken}
+          onChanged={() => dispatch(bumpRefresh())}
+          onNotify={showToast}
+        />
+      );
+    }
+    if (route === "qr") {
+      return <QrCodesPage refreshToken={refreshToken} onNotify={showToast} />;
+    }
     if (route === "categories") {
       return (
         <CategoriesPage
@@ -436,7 +442,7 @@ export function App() {
     }
 
     const metaByRoute: Record<
-      "all" | "recent" | "favorites" | "text" | "qr" | "trash",
+      "all" | "recent" | "favorites" | "trash",
       { title: string; emptyTitle: string; emptyDesc: string }
     > = {
       all: {
@@ -453,17 +459,6 @@ export function App() {
         title: "Favorites",
         emptyTitle: "No favorites yet",
         emptyDesc: "Star screenshots to find them here quickly.",
-      },
-      text: {
-        title: "Extracted text",
-        emptyTitle: "No extracted text yet",
-        emptyDesc:
-          "Local OCR requires Tesseract to be installed or bundled in M2. You can still browse and tag all screenshots.",
-      },
-      qr: {
-        title: "QR codes",
-        emptyTitle: "No QR codes decoded yet",
-        emptyDesc: "Screenshots with locally decoded QR payloads will appear here.",
       },
       trash: {
         title: "Trash",

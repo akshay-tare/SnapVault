@@ -1,5 +1,6 @@
 pub mod duplicates;
 pub mod imports;
+pub mod jobs;
 pub mod library;
 pub mod ocr;
 pub mod organization;

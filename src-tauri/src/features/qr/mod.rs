@@ -68,3 +68,42 @@ pub fn decode_and_store_qr(
 
     Ok(stored)
 }
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QrLibraryItemDto {
+    pub id: String,
+    pub screenshot_id: String,
+    pub display_name: String,
+    pub payload_text: String,
+    pub payload_type: String,
+    pub symbology: String,
+    pub decoded_at: i64,
+}
+
+pub fn list_qr_library_items(conn: &Connection) -> AppResult<Vec<QrLibraryItemDto>> {
+    let mut stmt = conn.prepare(
+        "SELECT q.id, q.screenshot_id, s.filename, q.payload_text, q.payload_type, q.symbology, q.decoded_at
+         FROM qr_codes q
+         JOIN screenshots s ON s.id = q.screenshot_id
+         WHERE s.deleted_at IS NULL
+         ORDER BY q.decoded_at DESC, q.ordinal ASC
+         LIMIT 200",
+    )?;
+    let rows = stmt.query_map([], |r| {
+        Ok(QrLibraryItemDto {
+            id: r.get(0)?,
+            screenshot_id: r.get(1)?,
+            display_name: r.get(2)?,
+            payload_text: r.get(3)?,
+            payload_type: r.get(4)?,
+            symbology: r.get(5)?,
+            decoded_at: r.get(6)?,
+        })
+    })?;
+    let mut out = Vec::new();
+    for r in rows {
+        out.push(r?);
+    }
+    Ok(out)
+}

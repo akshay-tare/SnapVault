@@ -101,3 +101,67 @@ pub fn save_text_correction(
     let _ = sync_screenshot_index(conn, screenshot_id);
     Ok(())
 }
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtractedTextItemDto {
+    pub screenshot_id: String,
+    pub display_name: String,
+    pub imported_at: i64,
+    pub status: String,
+    pub raw_text: String,
+    pub corrected_text: Option<String>,
+}
+
+pub fn list_extracted_text_items(
+    conn: &Connection,
+    status_filter: Option<&str>,
+) -> AppResult<Vec<ExtractedTextItemDto>> {
+    let sql = match status_filter {
+        Some("extracted") => {
+            "SELECT s.id, s.filename, s.imported_at, COALESCE(o.status, 'unavailable'),
+                    COALESCE(o.raw_text, ''), tc.corrected_text
+             FROM screenshots s
+             LEFT JOIN ocr_results o ON o.screenshot_id = s.id
+             LEFT JOIN text_corrections tc ON tc.screenshot_id = s.id
+             WHERE s.deleted_at IS NULL
+               AND (LENGTH(COALESCE(o.raw_text, '')) > 0 OR LENGTH(COALESCE(tc.corrected_text, '')) > 0)
+             ORDER BY s.imported_at DESC LIMIT 200"
+        }
+        Some("failed") => {
+            "SELECT s.id, s.filename, s.imported_at, COALESCE(o.status, 'unavailable'),
+                    COALESCE(o.raw_text, ''), tc.corrected_text
+             FROM screenshots s
+             LEFT JOIN ocr_results o ON o.screenshot_id = s.id
+             LEFT JOIN text_corrections tc ON tc.screenshot_id = s.id
+             WHERE s.deleted_at IS NULL AND COALESCE(o.status, 'unavailable') IN ('failed', 'unavailable')
+             ORDER BY s.imported_at DESC LIMIT 200"
+        }
+        _ => {
+            "SELECT s.id, s.filename, s.imported_at, COALESCE(o.status, 'unavailable'),
+                    COALESCE(o.raw_text, ''), tc.corrected_text
+             FROM screenshots s
+             LEFT JOIN ocr_results o ON o.screenshot_id = s.id
+             LEFT JOIN text_corrections tc ON tc.screenshot_id = s.id
+             WHERE s.deleted_at IS NULL
+             ORDER BY s.imported_at DESC LIMIT 200"
+        }
+    };
+
+    let mut stmt = conn.prepare(sql)?;
+    let rows = stmt.query_map([], |r| {
+        Ok(ExtractedTextItemDto {
+            screenshot_id: r.get(0)?,
+            display_name: r.get(1)?,
+            imported_at: r.get(2)?,
+            status: r.get(3)?,
+            raw_text: r.get(4)?,
+            corrected_text: r.get(5)?,
+        })
+    })?;
+    let mut out = Vec::new();
+    for r in rows {
+        out.push(r?);
+    }
+    Ok(out)
+}

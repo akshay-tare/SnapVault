@@ -1,3 +1,5 @@
+pub mod watcher;
+
 use std::path::Path;
 
 use rusqlite::{params, Connection};

@@ -635,3 +635,61 @@ pub fn clear_thumbnail_cache(state: State<'_, AppState>) -> AppResult<i64> {
     let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
     crate::features::storage::clear_thumbnail_cache(&lib.paths)
 }
+
+#[tauri::command]
+pub fn list_extracted_text_items(
+    state: State<'_, AppState>,
+    status_filter: Option<String>,
+) -> AppResult<Vec<crate::features::ocr::ExtractedTextItemDto>> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    crate::features::ocr::list_extracted_text_items(&lib.conn, status_filter.as_deref())
+}
+
+#[tauri::command]
+pub fn list_qr_library_items(
+    state: State<'_, AppState>,
+) -> AppResult<Vec<crate::features::qr::QrLibraryItemDto>> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    crate::features::qr::list_qr_library_items(&lib.conn)
+}
+
+#[tauri::command]
+pub fn list_jobs(
+    state: State<'_, AppState>,
+    limit: Option<i64>,
+) -> AppResult<Vec<crate::features::jobs::JobDto>> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    crate::features::jobs::list_jobs(&lib.conn, limit.unwrap_or(50))
+}
+
+#[tauri::command]
+pub fn retry_job(state: State<'_, AppState>, job_id: String) -> AppResult<()> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    crate::features::jobs::retry_job(&lib.conn, &job_id)
+}
+
+#[tauri::command]
+pub fn cancel_job(state: State<'_, AppState>, job_id: String) -> AppResult<()> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    crate::features::jobs::cancel_job(&lib.conn, &job_id)
+}

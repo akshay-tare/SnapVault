@@ -15,6 +15,10 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(app_state)
+        .setup(|app| {
+            features::watched_folders::watcher::spawn_background_watcher(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::get_app_state,
             commands::initialize_library,
@@ -50,6 +54,11 @@ pub fn run() {
             commands::rescan_watch_folder,
             commands::get_storage_usage,
             commands::clear_thumbnail_cache,
+            commands::list_extracted_text_items,
+            commands::list_qr_library_items,
+            commands::list_jobs,
+            commands::retry_job,
+            commands::cancel_job,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SnapVault desktop application");

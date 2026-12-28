@@ -258,11 +258,50 @@ fn import_single_file(
 
     tx.commit()?;
 
-    // 6. Best-effort local QR decode & FTS5 index sync (never fail import)
+    // 6. Record durable stage jobs and run best-effort local QR decode & FTS5 sync
+    let job_qr = crate::features::jobs::enqueue_job(
+        conn,
+        Some(&screenshot_id),
+        "decode_qr",
+        &format!("qr:{screenshot_id}:v1"),
+        50,
+    )?;
     if let Ok(blob_abs) = paths.blob_abs_path(&staged.hash) {
-        let _ = crate::features::qr::decode_and_store_qr(conn, &screenshot_id, &blob_abs);
+        match crate::features::qr::decode_and_store_qr(conn, &screenshot_id, &blob_abs) {
+            Ok(_) => {
+                let _ = crate::features::jobs::mark_job_state(conn, &job_qr, "succeeded", None);
+            }
+            Err(_) => {
+                let _ = crate::features::jobs::mark_job_state(
+                    conn,
+                    &job_qr,
+                    "failed",
+                    Some("QR_DECODE_FAILED"),
+                );
+            }
+        }
         if crate::features::ocr::is_tesseract_available() {
-            let _ = crate::features::ocr::run_local_ocr(conn, &screenshot_id, &blob_abs, "eng");
+            let job_ocr = crate::features::jobs::enqueue_job(
+                conn,
+                Some(&screenshot_id),
+                "recognize_text",
+                &format!("ocr:{screenshot_id}:eng:v1"),
+                60,
+            )?;
+            match crate::features::ocr::run_local_ocr(conn, &screenshot_id, &blob_abs, "eng") {
+                Ok(_) => {
+                    let _ =
+                        crate::features::jobs::mark_job_state(conn, &job_ocr, "succeeded", None);
+                }
+                Err(_) => {
+                    let _ = crate::features::jobs::mark_job_state(
+                        conn,
+                        &job_ocr,
+                        "failed",
+                        Some("OCR_FAILED"),
+                    );
+                }
+            }
         }
     }
     let _ = crate::features::search::sync_screenshot_index(conn, &screenshot_id);
