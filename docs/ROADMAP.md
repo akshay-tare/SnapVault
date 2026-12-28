@@ -51,8 +51,6 @@ A living tracker of what has shipped, what is currently in maintenance, and what
 
 ## 🔄 In Progress / Next Patch (`v0.1.1`)
 
-- [x] Fix all 6 Dependabot security alerts locally (`vitest` upgraded to `4.1.12`, clearing `@vitest/mocker` & `tinypool`) — *ready to push*
-- [ ] Push `vitest@4.1.12` security fix to `main` and confirm Dependabot alerts clear on GitHub
 - [ ] Build & ship **macOS (Intel)** `.dmg` in next release *(already configured to cross-compile on `macos-latest` in `.github/workflows/release.yml`)*
 
 ---
