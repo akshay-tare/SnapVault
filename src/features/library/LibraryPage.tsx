@@ -24,9 +24,9 @@ interface LibraryPageProps {
   items: ScreenshotSummary[];
   total: number;
   loading: boolean;
-  loadingMore?: boolean;
-  hasMore?: boolean;
-  onLoadMore?: () => void;
+  page?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
   isTrash?: boolean;
   emptyTitle: string;
   emptyDescription: string;
@@ -42,9 +42,9 @@ export function LibraryPage({
   items,
   total,
   loading,
-  loadingMore = false,
-  hasMore = false,
-  onLoadMore,
+  page = 1,
+  pageSize = 100,
+  onPageChange,
   isTrash = false,
   emptyTitle,
   emptyDescription,
@@ -641,21 +641,68 @@ export function LibraryPage({
           </div>
         )}
 
-        {hasMore && onLoadMore && !loading && (
-          <div className="mt-6 flex flex-col items-center gap-2 pb-4">
-            <span className="tabular text-xs text-[var(--text-muted)]">
-              Showing {items.length} of {total}
-            </span>
-            <button
-              type="button"
-              disabled={loadingMore}
-              onClick={onLoadMore}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--canvas)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
+        {!loading && total > pageSize && onPageChange && (() => {
+          const totalPages = Math.max(1, Math.ceil(total / pageSize));
+          const pages: (number | "...")[] = [];
+          for (let p = 1; p <= totalPages; p++) {
+            if (p === 1 || p === totalPages || Math.abs(p - page) <= 2) {
+              pages.push(p);
+            } else if (pages[pages.length - 1] !== "...") {
+              pages.push("...");
+            }
+          }
+          const startItem = (page - 1) * pageSize + 1;
+          const endItem = Math.min(page * pageSize, total);
+          return (
+            <nav
+              aria-label="Pagination"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pb-4 pt-4"
             >
-              {loadingMore ? "Loading…" : "Load more"}
-            </button>
-          </div>
-        )}
+              <span className="tabular text-xs text-[var(--text-muted)]">
+                Showing {startItem}–{endItem} of {total}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => onPageChange(page - 1)}
+                  className="h-8 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40"
+                >
+                  Prev
+                </button>
+                {pages.map((p, idx) =>
+                  p === "..." ? (
+                    <span key={`e-${idx}`} className="px-1.5 text-xs text-[var(--text-muted)]">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-current={p === page ? "page" : undefined}
+                      onClick={() => onPageChange(p)}
+                      className={`tabular h-8 min-w-8 rounded-md border px-2 text-xs font-medium transition ${
+                        p === page
+                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)]"
+                          : "border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => onPageChange(page + 1)}
+                  className="h-8 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
+          );
+        })()}
       </div>
 
       <ConfirmDialog

@@ -107,8 +107,8 @@ export function App() {
   const [counts, setCounts] = useState<LibraryCounts>(EMPTY_COUNTS);
   const [items, setItems] = useState<ScreenshotSummary[]>([]);
   const [total, setTotal] = useState(0);
-  const [pageOffset, setPageOffset] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 100;
   const [loadingList, setLoadingList] = useState(false);
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [tags, setTags] = useState<TagDto[]>([]);
@@ -342,6 +342,8 @@ export function App() {
     let cancelled = false;
     setLoadingList(true);
 
+    // Reset to page 1 when route/search/filters/sort change
+    // (page itself is in deps below; page changes do not reset)
     const timer = window.setTimeout(() => {
       ipcClient
         .listScreenshots({
@@ -354,14 +356,13 @@ export function App() {
           format: activeFormat || undefined,
           sortBy,
           sortDir,
-          limit: 100,
-          offset: 0,
+          limit: PAGE_SIZE,
+          offset: (page - 1) * PAGE_SIZE,
         })
         .then((res) => {
           if (!cancelled) {
             setItems(res.items);
             setTotal(res.total);
-            setPageOffset(res.items.length);
           }
         })
         .catch(() => {
@@ -390,37 +391,13 @@ export function App() {
     activeFormat,
     sortBy,
     sortDir,
+    page,
     refreshToken,
   ]);
 
-  const handleLoadMore = async () => {
-    if (!appState?.initialized || !isTauriRuntime() || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const res = await ipcClient.listScreenshots({
-        query: searchQuery || undefined,
-        favoritesOnly: route === "favorites" || undefined,
-        onlyTrashed: route === "trash" || undefined,
-        categoryId: activeCategoryId || undefined,
-        tagId: activeTagId || undefined,
-        collectionId: activeCollectionId || undefined,
-        format: activeFormat || undefined,
-        sortBy,
-        sortDir,
-        limit: 100,
-        offset: pageOffset,
-      });
-      setItems((prev) => {
-        const seen = new Set(prev.map((i) => i.id));
-        const next = res.items.filter((i) => !seen.has(i.id));
-        return [...prev, ...next];
-      });
-      setTotal(res.total);
-      setPageOffset((prev) => prev + res.items.length);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  useEffect(() => {
+    setPage(1);
+  }, [route, searchQuery, activeCategoryId, activeTagId, activeCollectionId, activeFormat, sortBy, sortDir]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -615,9 +592,9 @@ export function App() {
         items={items}
         total={total}
         loading={loadingList}
-        loadingMore={loadingMore}
-        hasMore={items.length < total}
-        onLoadMore={() => void handleLoadMore()}
+        page={page}
+        pageSize={PAGE_SIZE}
+        onPageChange={(nextPage) => setPage(nextPage)}
         isTrash={route === "trash"}
         emptyTitle={meta.emptyTitle}
         emptyDescription={meta.emptyDesc}
