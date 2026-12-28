@@ -1190,9 +1190,11 @@
     }
 
     // Populate Hero mockup thumbnails
-    document.getElementById('mockArt1').innerHTML = thumbSvg('northbridge');
-    document.getElementById('mockArt2').innerHTML = thumbSvg('novatech');
-    document.getElementById('mockArt3').innerHTML = thumbSvg('cedar');
+    // Populate hero preview thumbnails if present
+    ['mockArt1', 'mockArt2', 'mockArt3'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = thumbSvg(['northbridge', 'novatech', 'cedar'][i]);
+    });
 
     /* ============================================================
        THEME TOGGLE
