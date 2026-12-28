@@ -1,903 +1,1392 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-theme="light">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SnapVault — Find any screenshot by the text inside it</title>
-    <meta
-      name="description"
-      content="SnapVault is a fast, free, 100% offline screenshot library with built-in OCR text search, smart sorting, duplicate cleanup, QR reading, and redaction. No account, no cloud upload, no tracking."
-    />
-    <style>
-      :root,
-      [data-theme="light"] {
-        --canvas: #ffffff;
-        --surface: #f5f7fa;
-        --surface-hover: #eceff4;
-        --surface-raised: #ffffff;
-        --text-primary: #162338;
-        --text-secondary: #475569;
-        --text-muted: #64748b;
-        --border: #d8dfe8;
-        --border-subtle: #e8edf3;
-        --primary: #345cf4;
-        --primary-hover: #2549d9;
-        --primary-fg: #ffffff;
-        --selected-bg: #e8edff;
-        --accent-purple: #7c3aed;
-        --accent-purple-bg: #f3e8ff;
-        --success: #166534;
-        --success-bg: #dcfce7;
-        --match-bg: #fff1a6;
-        --match-fg: #162338;
-        --shadow-sm: 0 1px 3px rgba(22, 35, 56, 0.06);
-        --shadow-md: 0 12px 32px rgba(22, 35, 56, 0.1);
-        --shadow-lg: 0 24px 64px rgba(22, 35, 56, 0.14);
-      }
-
-      [data-theme="dark"] {
-        --canvas: #141922;
-        --surface: #1d2532;
-        --surface-hover: #263142;
-        --surface-raised: #222d3b;
-        --text-primary: #f2f5fa;
-        --text-secondary: #bac5d4;
-        --text-muted: #8fa0b5;
-        --border: #364559;
-        --border-subtle: #283344;
-        --primary: #7895ff;
-        --primary-hover: #91aaff;
-        --primary-fg: #101827;
-        --selected-bg: #25375e;
-        --accent-purple: #c4b5fd;
-        --accent-purple-bg: rgba(124, 58, 237, 0.22);
-        --success: #86efac;
-        --success-bg: rgba(22, 101, 52, 0.3);
-        --match-bg: #5a4516;
-        --match-fg: #fef08a;
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
-        --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html {
-        scroll-behavior: smooth;
-      }
-
-      body {
-        font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-        background: var(--canvas);
-        color: var(--text-primary);
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      a {
-        color: inherit;
-        text-decoration: none;
-      }
-
-      .container {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 0 24px;
-      }
-
-      /* Navbar */
-      .nav {
-        position: sticky;
-        top: 0;
-        z-index: 40;
-        background: color-mix(in srgb, var(--canvas) 88%, transparent);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border-subtle);
-      }
-
-      .nav-inner {
-        height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-weight: 700;
-        font-size: 17px;
-        letter-spacing: -0.02em;
-      }
-
-      .nav-links {
-        display: flex;
-        align-items: center;
-        gap: 24px;
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--text-secondary);
-      }
-
-      .nav-links a:hover {
-        color: var(--text-primary);
-      }
-
-      .nav-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        height: 40px;
-        padding: 0 18px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        border: 1px solid transparent;
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-
-      .btn-sm {
-        height: 34px;
-        padding: 0 12px;
-        font-size: 13px;
-      }
-
-      .btn-primary {
-        background: var(--primary);
-        color: var(--primary-fg);
-      }
-
-      .btn-primary:hover {
-        background: var(--primary-hover);
-      }
-
-      .btn-outline {
-        border-color: var(--border);
-        background: var(--canvas);
-        color: var(--text-primary);
-      }
-
-      .btn-outline:hover {
-        background: var(--surface);
-      }
-
-      .btn-coffee {
-        background: #ffdd00;
-        color: #111827;
-      }
-
-      .btn-coffee:hover {
-        filter: brightness(0.96);
-      }
-
-      /* Hero */
-      .hero {
-        padding: 72px 0 48px;
-        text-align: center;
-      }
-
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 14px;
-        border-radius: 999px;
-        background: var(--accent-purple-bg);
-        color: var(--accent-purple);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        margin-bottom: 20px;
-      }
-
-      .hero h1 {
-        font-size: clamp(34px, 5vw, 56px);
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-        font-weight: 800;
-        max-width: 820px;
-        margin: 0 auto 20px;
-      }
-
-      .hero h1 span {
-        color: var(--primary);
-      }
-
-      .hero p {
-        font-size: 18px;
-        color: var(--text-secondary);
-        max-width: 640px;
-        margin: 0 auto 32px;
-      }
-
-      .hero-ctas {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
-        margin-bottom: 14px;
-      }
-
-      .hero-note {
-        font-size: 12px;
-        color: var(--text-muted);
-        margin-bottom: 48px;
-      }
-
-      /* Interactive desktop mockup */
-      .mockup {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        background: var(--surface-raised);
-        box-shadow: var(--shadow-lg);
-        overflow: hidden;
-        text-align: left;
-      }
-
-      .mockup-bar {
-        height: 48px;
-        padding: 0 16px;
-        border-bottom: 1px solid var(--border);
-        background: var(--canvas);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-
-      .dots {
-        display: flex;
-        gap: 6px;
-      }
-
-      .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--border);
-      }
-
-      .mockup-search {
-        flex: 1;
-        max-width: 440px;
-        height: 30px;
-        border-radius: 6px;
-        border: 1px solid var(--primary);
-        background: var(--surface);
-        display: flex;
-        align-items: center;
-        padding: 0 10px;
-        font-size: 12px;
-        gap: 8px;
-      }
-
-      .mockup-body {
-        display: grid;
-        grid-template-columns: 180px 1fr 240px;
-        min-height: 310px;
-      }
-
-      .mock-sidebar {
-        background: var(--surface);
-        border-right: 1px solid var(--border-subtle);
-        padding: 14px 10px;
-        font-size: 12px;
-      }
-
-      .mock-nav-item {
-        padding: 7px 10px;
-        border-radius: 6px;
-        margin-bottom: 2px;
-        color: var(--text-secondary);
-        display: flex;
-        justify-content: space-between;
-      }
-
-      .mock-nav-item.active {
-        background: var(--selected-bg);
-        color: var(--primary);
-        font-weight: 600;
-      }
-
-      .mock-grid {
-        padding: 18px;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-        align-content: start;
-      }
-
-      .mock-card {
-        border: 1px solid var(--border-subtle);
-        border-radius: 8px;
-        padding: 12px;
-        background: var(--canvas);
-      }
-
-      .mock-card.selected {
-        border-color: var(--primary);
-        background: color-mix(in srgb, var(--selected-bg) 35%, var(--canvas));
-      }
-
-      .mock-thumb {
-        height: 76px;
-        border-radius: 6px;
-        background: var(--surface);
-        padding: 10px;
-        font-size: 11px;
-        color: var(--text-secondary);
-        line-height: 1.4;
-        margin-bottom: 8px;
-      }
-
-      mark {
-        background: var(--match-bg);
-        color: var(--match-fg);
-        padding: 0 3px;
-        border-radius: 3px;
-        font-weight: 600;
-      }
-
-      .mock-inspector {
-        border-left: 1px solid var(--border-subtle);
-        padding: 16px;
-        font-size: 12px;
-        background: var(--canvas);
-      }
-
-      .mock-badge {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: var(--success-bg);
-        color: var(--success);
-        font-size: 11px;
-        font-weight: 600;
-        margin-bottom: 10px;
-      }
-
-      /* Sections */
-      section {
-        padding: 72px 0;
-      }
-
-      .section-head {
-        text-align: center;
-        max-width: 660px;
-        margin: 0 auto 44px;
-      }
-
-      .section-head h2 {
-        font-size: clamp(26px, 3.5vw, 36px);
-        letter-spacing: -0.025em;
-        margin-bottom: 12px;
-      }
-
-      .section-head p {
-        color: var(--text-secondary);
-        font-size: 16px;
-      }
-
-      /* OCR spotlight */
-      .ocr-box {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 40px;
-        display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
-        gap: 36px;
-        align-items: center;
-      }
-
-      .ocr-list {
-        list-style: none;
-        display: grid;
-        gap: 14px;
-        margin-top: 20px;
-      }
-
-      .ocr-list li {
-        display: flex;
-        gap: 12px;
-        font-size: 14px;
-        color: var(--text-secondary);
-      }
-
-      .ocr-list strong {
-        color: var(--text-primary);
-      }
-
-      .ocr-demo {
-        background: var(--canvas);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        box-shadow: var(--shadow-md);
-      }
-
-      .progress-track {
-        height: 8px;
-        border-radius: 999px;
-        background: var(--surface-hover);
-        overflow: hidden;
-        margin: 12px 0;
-      }
-
-      .progress-fill {
-        height: 100%;
-        width: 74%;
-        border-radius: 999px;
-        background: var(--primary);
-      }
-
-      /* Feature grid */
-      .grid-3 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-      }
-
-      .card {
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface-raised);
-        padding: 24px;
-        box-shadow: var(--shadow-sm);
-      }
-
-      .card-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 9px;
-        background: var(--selected-bg);
-        color: var(--primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        margin-bottom: 14px;
-      }
-
-      .card h3 {
-        font-size: 16px;
-        margin-bottom: 8px;
-      }
-
-      .card p {
-        font-size: 14px;
-        color: var(--text-secondary);
-      }
-
-      /* FAQ */
-      .faq {
-        max-width: 760px;
-        margin: 0 auto;
-        display: grid;
-        gap: 12px;
-      }
-
-      details {
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface-raised);
-        padding: 16px 20px;
-      }
-
-      summary {
-        font-weight: 600;
-        font-size: 15px;
-        cursor: pointer;
-        list-style: none;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      details p {
-        margin-top: 10px;
-        font-size: 14px;
-        color: var(--text-secondary);
-      }
-
-      /* Footer */
-      footer {
-        border-top: 1px solid var(--border);
-        background: var(--surface);
-        padding: 36px 0;
-        font-size: 13px;
-        color: var(--text-secondary);
-      }
-
-      .footer-inner {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-      }
-
-      .footer-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-      }
-
-      .footer-links a:hover {
-        color: var(--text-primary);
-      }
-
-      @media (max-width: 900px) {
-        .nav-links {
-          display: none;
-        }
-        .mockup-body,
-        .ocr-box,
-        .grid-3 {
-          grid-template-columns: 1fr;
-        }
-        .mock-sidebar,
-        .mock-inspector {
-          display: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header class="nav">
-      <div class="container nav-inner">
-        <a href="#" class="brand">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect width="24" height="24" rx="6" fill="var(--primary)" />
-            <path
-              d="M7 9V7.5C7 7.22 7.22 7 7.5 7H9M15 7H16.5C16.78 7 17 7.22 17 7.5V9M17 15V16.5C17 16.78 16.78 17 16.5 17H15M9 17H7.5C7.22 17 7 16.78 7 16.5V15"
-              stroke="white"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            />
-            <circle cx="12" cy="12" r="2.2" fill="white" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapVault — Find any screenshot in seconds</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS (Exact SnapVault Light & Dark Theme)
+       ============================================================ */
+    :root, [data-theme="light"] {
+      --canvas: #FFFFFF;
+      --surface: #F5F7FA;
+      --surface-raised: #FFFFFF;
+      --text-primary: #162338;
+      --text-secondary: #475569;
+      --border: #D8DFE8;
+      --primary: #345CF4;
+      --primary-hover: #2549D9;
+      --primary-fg: #FFFFFF;
+      --selected-bg: #E8EDFF;
+      --focus-ring: #2549D9;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --warning: #92400E;
+      --warning-bg: #FEF3C7;
+      --danger: #B42318;
+      --danger-bg: #FEE2E2;
+      --match-bg: #FFF1A6;
+      --match-fg: #162338;
+      --shadow-sm: 0 1px 3px rgba(22, 35, 56, 0.06);
+      --shadow-md: 0 10px 30px rgba(22, 35, 56, 0.10);
+      --shadow-lg: 0 20px 50px rgba(22, 35, 56, 0.14);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --canvas: #141922;
+      --surface: #1D2532;
+      --surface-raised: #222D3B;
+      --text-primary: #F2F5FA;
+      --text-secondary: #BAC5D4;
+      --border: #415064;
+      --primary: #7895FF;
+      --primary-hover: #91AAFF;
+      --primary-fg: #101827;
+      --selected-bg: #25375E;
+      --focus-ring: #A8BAFF;
+      --success: #86EFAC;
+      --success-bg: rgba(22, 101, 52, 0.28);
+      --warning: #FCD34D;
+      --warning-bg: rgba(146, 64, 14, 0.28);
+      --danger: #FCA5A5;
+      --danger-bg: rgba(180, 35, 24, 0.28);
+      --match-bg: #5A4516;
+      --match-fg: #FEF08A;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --nav-bg: rgba(20, 25, 34, 0.88);
+    }
+
+    /* ============================================================
+       RESET & BASE TYPOGRAPHY
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+    svg { flex-shrink: 0; display: block; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    mark {
+      background: var(--match-bg);
+      color: var(--match-fg);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* Compact Container Constraint */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section {
+      padding: 64px 0;
+    }
+    section.alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Shared Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { height: 34px; padding: 0 13px; font-size: 13px; border-radius: 6px; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border: 1px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface); border-color: var(--text-secondary); }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+    }
+    .btn-icon:hover { color: var(--text-primary); background: var(--surface); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .badge-primary { background: var(--selected-bg); color: var(--primary); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-neutral { background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 36px;
+    }
+    .section-head h2 {
+      font-size: 28px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+    .section-head p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    /* ============================================================
+       1. STICKY NAVBAR
+       ============================================================ */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ============================================================
+       2. HERO SECTION & APP MOCKUP
+       ============================================================ */
+    .hero {
+      padding: 52px 0 60px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      max-width: 720px;
+      margin: 16px auto 14px;
+    }
+    .hero-sub {
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      max-width: 610px;
+      margin: 0 auto 24px;
+    }
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .trust-strip {
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .trust-dot { opacity: 0.45; }
+
+    /* Framed Desktop App Mockup */
+    .mockup-frame {
+      margin: 40px auto 0;
+      max-width: 980px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      text-align: left;
+    }
+    .mockup-titlebar {
+      height: 44px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+    }
+    .mockup-brand {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 700;
+    }
+    .mockup-search {
+      flex: 1;
+      max-width: 420px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+    .mockup-dots { display: flex; gap: 6px; }
+    .mockup-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 176px 1fr;
+      min-height: 310px;
+    }
+    .mockup-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 12px 8px;
+      font-size: 12px;
+    }
+    .m-nav-item {
+      padding: 6px 10px;
+      border-radius: 5px;
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+    .m-nav-item.active {
+      background: var(--selected-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .mockup-content { padding: 16px 18px; background: var(--canvas); }
+    .m-row {
+      display: grid;
+      grid-template-columns: 96px 1.1fr 1.3fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
+      background: var(--surface-raised);
+    }
+    .m-thumb {
+      width: 96px; height: 58px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .m-thumb svg { width: 100%; height: 100%; }
+
+    /* ============================================================
+       3. PROBLEM -> SOLUTION 3-CARD STRIP
+       ============================================================ */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 10px 0 6px;
+    }
+    .card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .icon-box {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--selected-bg);
+      color: var(--primary);
+      display: grid; place-items: center;
+    }
+
+    /* ============================================================
+       4. INTERACTIVE OFFLINE OCR SEARCH DEMO
+       ============================================================ */
+    .demo-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .demo-top {
+      padding: 16px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .demo-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .demo-input-wrap svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+    .demo-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px 0 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+    .demo-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px var(--selected-bg); }
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active {
+      background: var(--selected-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .demo-results {
+      padding: 14px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-meta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .demo-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 1.25fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--canvas);
+    }
+    .demo-snippet {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    /* ============================================================
+       5. FEATURE BENTO GRID (4 P0 PILLARS)
+       ============================================================ */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .bento-card {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .bento-card h3 { font-size: 17px; font-weight: 700; }
+    .bento-card p { font-size: 13.5px; color: var(--text-secondary); }
+    .bento-list {
+      list-style: none;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .bento-list li { display: flex; align-items: center; gap: 8px; }
+    .bento-list svg { color: var(--success); }
+
+    /* ============================================================
+       6. PRIVACY & ARCHITECTURE COMPARISON
+       ============================================================ */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .compare-table th, .compare-table td {
+      padding: 13px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-table th {
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .disclosure-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--warning-bg);
+      color: var(--warning);
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    /* ============================================================
+       7. PERSONA TABS
+       ============================================================ */
+    .tab-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .tab-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+    .tab-btn.active {
+      background: var(--selected-bg);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .persona-panel {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ============================================================
+       8. ROADMAP STRIP
+       ============================================================ */
+    .roadmap-card {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .roadmap-card.current { border-top: 3px solid var(--primary); }
+    .roadmap-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .roadmap-list li { display: flex; align-items: flex-start; gap: 8px; }
+
+    /* ============================================================
+       9. FAQ ACCORDION
+       ============================================================ */
+    .faq-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .faq-item {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      color: var(--text-primary);
+    }
+    .faq-q:hover { background: var(--surface); }
+    .faq-chevron { transition: transform 0.18s ease; color: var(--text-secondary); }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--primary); }
+    .faq-a {
+      display: none;
+      padding: 0 18px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* ============================================================
+       10. FINAL CTA & FOOTER
+       ============================================================ */
+    .cta-band {
+      text-align: center;
+      padding: 52px 24px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .cta-band h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .cta-band p { color: var(--text-secondary); margin: 8px auto 22px; max-width: 520px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: var(--canvas);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .persona-panel { grid-template-columns: 1fr; }
+      .mockup-body { grid-template-columns: 1fr; }
+      .mockup-sidebar { display: none; }
+      .m-row, .demo-row { grid-template-columns: 88px 1fr; }
+      .m-row .hide-sm, .demo-row .hide-sm { display: none; }
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      section { padding: 48px 0; }
+      .hero { padding: 36px 0 44px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. STICKY NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="SnapVault home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+          <path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+          <circle cx="12" cy="12" r="2.2" fill="var(--primary)" stroke="none"/>
+        </svg>
+        <span>SnapVault</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#audience">Audience</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn-icon" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
-          SnapVault
-        </a>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="triggerDownload()">Download for Windows</button>
+      </div>
+    </div>
+  </header>
 
-        <nav class="nav-links" aria-label="Page sections">
-          <a href="#ocr">Offline OCR</a>
-          <a href="#features">Features</a>
-          <a href="#privacy">Privacy</a>
-          <a href="#faq">FAQ</a>
-        </nav>
+  <main id="top">
+    <!-- 2. HERO SECTION -->
+    <section class="hero">
+      <div class="container">
+        <span class="badge badge-primary">100% Offline • Windows Desktop App • Free Core</span>
+        <h1>Find any screenshot in seconds.</h1>
+        <p class="hero-sub">
+          SnapVault is a standalone, privacy-first desktop library that indexes your screenshots with local OCR, QR decoding, and exact duplicate detection—without ever sending an image to the cloud.
+        </p>
 
-        <div class="nav-actions">
-          <button
-            type="button"
-            class="btn btn-outline btn-sm"
-            id="themeToggle"
-            aria-label="Toggle light or dark theme"
-          >
-            Theme
+        <div class="hero-ctas">
+          <button class="btn btn-primary" onclick="triggerDownload()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Windows (Free)
           </button>
-          <a
-            href="https://github.com/akshay-tare/SnapVault/releases"
-            class="btn btn-primary btn-sm"
-          >
-            Download
-          </a>
+          <a href="#demo" class="btn btn-secondary">Try Interactive Search</a>
+        </div>
+
+        <div class="trust-strip tabular">
+          <span>No account required</span>
+          <span class="trust-dot">·</span>
+          <span>Offline by default</span>
+          <span class="trust-dot">·</span>
+          <span>Target: 100k+ screenshots</span>
+        </div>
+
+        <!-- FRAMED DESKTOP APP MOCKUP -->
+        <div class="mockup-frame" aria-label="SnapVault Search Results preview">
+          <div class="mockup-titlebar">
+            <div class="mockup-brand">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/></svg>
+              <span>SnapVault</span>
+            </div>
+            <div class="mockup-search">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>invoice</span>
+            </div>
+            <div class="mockup-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="mockup-body">
+            <div class="mockup-sidebar">
+              <div class="m-nav-item active"><span>All screenshots</span><span class="tabular">1,248</span></div>
+              <div class="m-nav-item"><span>Recent</span><span class="tabular">50</span></div>
+              <div class="m-nav-item"><span>Favorites</span><span class="tabular">87</span></div>
+              <div style="height:10px;"></div>
+              <div class="m-nav-item"><span>Categories</span><span class="tabular">12</span></div>
+              <div class="m-nav-item"><span>Tags</span><span class="tabular">36</span></div>
+              <div class="m-nav-item"><span>Duplicates</span><span class="tabular">12</span></div>
+              <div class="m-nav-item"><span>QR codes</span><span class="tabular">18</span></div>
+            </div>
+            <div class="mockup-content">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                <strong style="font-size:15px;">Search results</strong>
+                <span style="font-size:12px;color:var(--text-secondary);" class="tabular">3 matching screenshots for “invoice”</span>
+              </div>
+
+              <div class="m-row">
+                <div class="m-thumb" id="mockArt1"></div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">northbridge-invoice.png</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">Mar 10, 2025 · 1920 × 1080</div>
+                </div>
+                <div class="hide-sm" style="font-size:11.5px;color:var(--text-secondary);">
+                  … Northbridge Supplies · <mark>Invoice</mark> No. INV-10487 · Office Chair $298.00
+                </div>
+                <span class="badge badge-success hide-sm" style="font-size:11px;">✓ OCR</span>
+              </div>
+
+              <div class="m-row">
+                <div class="m-thumb" id="mockArt2"></div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">novatech-december.png</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">Dec 10, 2024 · 1520 × 1080</div>
+                </div>
+                <div class="hide-sm" style="font-size:11.5px;color:var(--text-secondary);">
+                  … NovaTech Solutions · <mark>INVOICE</mark> INV-2024-0376 · Total: $145.06
+                </div>
+                <span class="badge badge-success hide-sm" style="font-size:11px;">✓ OCR</span>
+              </div>
+
+              <div class="m-row">
+                <div class="m-thumb" id="mockArt3"></div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">cedar-cafe-receipt.png</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">Mar 8, 2025 · 1280 × 960</div>
+                </div>
+                <div class="hide-sm" style="font-size:11.5px;color:var(--text-secondary);">
+                  … Cedar Café · <mark>Invoice</mark>: CC-7829 · Total: $24.60 …
+                </div>
+                <span class="badge badge-success hide-sm" style="font-size:11px;">✓ OCR</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <main>
-      <section class="hero">
-        <div class="container">
-          <div class="pill">✨ Built-in 100% Offline OCR · Zero Cloud Uploads</div>
-          <h1>Find any screenshot in seconds — by the <span>text inside it.</span></h1>
-          <p>
-            SnapVault turns cluttered folders of screenshots into a fast, organized, searchable
-            personal library right on your computer. No account. No subscription. No tracking.
-          </p>
-          <div class="hero-ctas">
-            <a
-              href="https://github.com/akshay-tare/SnapVault/releases"
-              class="btn btn-primary"
-            >
-              Download Free for Desktop
-            </a>
-            <a
-              href="https://github.com/akshay-tare/SnapVault/blob/main/docs/USER_GUIDE.md"
-              class="btn btn-outline"
-            >
-              Read User Guide
-            </a>
-            <a href="https://github.com/akshay-tare/SnapVault" class="btn btn-outline">
-              View on GitHub
-            </a>
+    <!-- 3. PROBLEM -> SOLUTION 3-CARD STRIP -->
+    <section class="alt">
+      <div class="container">
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <h3>Meaningless filenames</h3>
+            <p>Stop scrolling through hundreds of <code>Screenshot_2026.png</code> files. SnapVault reads text inside every image so you can search directly by content.</p>
           </div>
-          <p class="hero-note">
-            Free &amp; open-source (MIT) · Windows, macOS &amp; Linux · Works completely offline
-          </p>
-
-          <div class="mockup" aria-label="SnapVault desktop preview">
-            <div class="mockup-bar">
-              <div class="dots" aria-hidden="true">
-                <span class="dot"></span>
-                <span class="dot"></span>
-                <span class="dot"></span>
-              </div>
-              <div class="mockup-search">
-                <span>🔍</span>
-                <span>invoice</span>
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted)">Ctrl + K</div>
+          <div class="card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
-            <div class="mockup-body">
-              <div class="mock-sidebar">
-                <div class="mock-nav-item active"><span>All screenshots</span><span>864</span></div>
-                <div class="mock-nav-item"><span>Favorites</span><span>18</span></div>
-                <div class="mock-nav-item"><span>Categories</span><span>13</span></div>
-                <div class="mock-nav-item"><span>Duplicates</span><span>9</span></div>
-                <div class="mock-nav-item"><span>Extracted text</span><span>456</span></div>
-                <div class="mock-nav-item"><span>QR codes</span><span>12</span></div>
-              </div>
-              <div class="mock-grid">
-                <div class="mock-card selected">
-                  <div class="mock-thumb">
-                    <strong><mark>Invoice</mark> #2041</strong><br />
-                    Total paid: ₹6,500<br />
-                    Date: Dec 26, 2026
-                  </div>
-                  <div style="font-size: 12px; font-weight: 600">Screenshot (412).png</div>
-                </div>
-                <div class="mock-card">
-                  <div class="mock-thumb">
-                    Order confirmation<br />
-                    Download <mark>invoice</mark> PDF<br />
-                    Status: Delivered
-                  </div>
-                  <div style="font-size: 12px; font-weight: 600">Screenshot (389).png</div>
-                </div>
-              </div>
-              <div class="mock-inspector">
-                <span class="mock-badge">● Text Extracted</span>
-                <div style="font-weight: 600; margin-bottom: 6px">Screenshot (412).png</div>
-                <div style="color: var(--text-secondary); margin-bottom: 10px">
-                  Category: Receipts<br />
-                  Tags: finance, tax
-                </div>
-                <div style="background: var(--surface); padding: 8px; border-radius: 6px; font-size: 11px">
-                  <mark>Invoice</mark> #2041 · Total paid: ₹6,500
-                </div>
-              </div>
+            <h3>Sensitive screenshots in the cloud</h3>
+            <p>Receipts, error logs, and private chats shouldn’t be uploaded to third-party OCR servers. Every byte stays local on your Windows machine.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </div>
+            <h3>Duplicate bloat</h3>
+            <p>Exact SHA-256 byte checks group identical copies side by side so you can safely pick a keeper and move extras to Trash without touching originals.</p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="ocr">
-        <div class="container">
-          <div class="ocr-box">
+    <!-- 4. INTERACTIVE OFFLINE OCR SEARCH DEMO -->
+    <section id="demo">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-primary">Live Preview</span>
+          <h2>Try instant offline OCR search</h2>
+          <p>Type a keyword or click a sample chip to see how SnapVault highlights matched text extracted locally from your screenshots.</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-top">
+            <div class="demo-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="demoSearchInput" class="demo-input" value="invoice" placeholder="Search OCR text, filename, or tags…" aria-label="Interactive OCR search demo" />
+            </div>
+            <div class="chip-row">
+              <span>Try:</span>
+              <button class="chip active" data-query="invoice">invoice</button>
+              <button class="chip" data-query="useEffect">useEffect</button>
+              <button class="chip" data-query="₹6500">₹6500</button>
+              <button class="chip" data-query="GitHub">GitHub</button>
+              <button class="chip" data-query="">Show all</button>
+            </div>
+          </div>
+
+          <div class="demo-results">
+            <div class="demo-meta">
+              <span id="demoCount" class="tabular"></span>
+              <span>Local SQLite FTS5 simulation</span>
+            </div>
+            <div id="demoRows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FEATURE BENTO GRID (4 CORE P0 PILLARS) -->
+    <section id="features" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-neutral">Core P0 Capabilities</span>
+          <h2>Everything you need in a local desktop library</h2>
+          <p>Designed to feel fast, quiet, and dependable across tens of thousands of captures.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="bento-card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            </div>
+            <h3>Instant Offline OCR &amp; Search</h3>
+            <p>Local English text extraction indexed with SQLite FTS5 for sub-second keyword and phrase retrieval.</p>
+            <ul class="bento-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Global <strong>Ctrl+K</strong> search with highlighted snippets</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Editable user corrections preserve raw OCR</li>
+            </ul>
+          </div>
+
+          <div class="bento-card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Organize Without Moving Source Files</h3>
+            <p>Import manually or watch folders automatically. SnapVault copies images safely while leaving originals untouched.</p>
+            <ul class="bento-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Rule-based categories with manual override</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Multi-tag support, favorites, and collections</li>
+            </ul>
+          </div>
+
+          <div class="bento-card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </div>
+            <h3>Exact Duplicate Review</h3>
+            <p>Full-file SHA-256 hashing groups byte-identical screenshots regardless of filename or folder.</p>
+            <ul class="bento-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Side-by-side keeper picker with provenance</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Safe Trash with undo &amp; 30-day restore</li>
+            </ul>
+          </div>
+
+          <div class="bento-card">
+            <div class="icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="4" height="4"/></svg>
+            </div>
+            <h3>Safe QR Code Decoding</h3>
+            <p>Automatically extracts multiple QR codes per image into a dedicated searchable QR library.</p>
+            <ul class="bento-list">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Validated <code>http(s)</code> confirmation before opening</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Never auto-executes Wi-Fi or payment payloads</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PRIVACY & ARCHITECTURE COMPARISON -->
+    <section id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-success">Local-First Architecture</span>
+          <h2>Your screenshots never leave your disk</h2>
+          <p>Compare how SnapVault handles your data versus typical cloud-backed screenshot utilities.</p>
+        </div>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th style="color:var(--primary);">SnapVault (Local-First)</th>
+              <th>Cloud Screenshot Apps</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Image &amp; OCR Storage</strong></td>
+              <td>100% on your local drive</td>
+              <td>Uploaded to remote servers</td>
+            </tr>
+            <tr>
+              <td><strong>Account Requirement</strong></td>
+              <td>None — works offline immediately</td>
+              <td>Mandatory sign-in / subscription</td>
+            </tr>
+            <tr>
+              <td><strong>Telemetry &amp; Tracking</strong></td>
+              <td>Zero mandatory telemetry</td>
+              <td>Analytics &amp; usage tracking common</td>
+            </tr>
+            <tr>
+              <td><strong>Backups &amp; Restore</strong></td>
+              <td>Verified local snapshot with checksums</td>
+              <td>Tied to vendor cloud availability</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="disclosure-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <strong>Honest P0 Privacy Disclosure:</strong> SnapVault P0 stores your managed library locally without app-level encryption at rest. We recommend OS disk encryption (such as BitLocker) until the optional <strong>Encrypted Vault (P1)</strong> ships.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. WHO IT'S BUILT FOR (INTERACTIVE PERSONA TABS) -->
+    <section id="audience" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for how you actually work</h2>
+          <p>Whether you debug code, collect UI references, or track monthly receipts.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" role="tab" data-persona="dev">Developers &amp; QA</button>
+          <button class="tab-btn" role="tab" data-persona="design">Designers &amp; Creators</button>
+          <button class="tab-btn" role="tab" data-persona="research">Students &amp; Researchers</button>
+          <button class="tab-btn" role="tab" data-persona="pros">Everyday Professionals</button>
+        </div>
+
+        <div class="persona-panel" id="personaPanel"></div>
+      </div>
+    </section>
+
+    <!-- 8. ROADMAP STRIP (P0 -> P1 -> P2) -->
+    <section id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <h2>Transparent roadmap</h2>
+          <p>No vaporware or dead buttons—every milestone ships only when locally verified.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="roadmap-card current">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>P0 — Launch</strong>
+              <span class="badge badge-primary">Current</span>
+            </div>
+            <ul class="roadmap-list">
+              <li>• Windows desktop app (offline-first)</li>
+              <li>• English local OCR &amp; SQLite FTS5 search</li>
+              <li>• Exact SHA-256 duplicate review</li>
+              <li>• Safe QR code decoding &amp; library</li>
+              <li>• Tags, categories, collections &amp; backup</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>P1 — Professional</strong>
+              <span class="badge badge-neutral">Next</span>
+            </div>
+            <ul class="roadmap-list">
+              <li>• macOS &amp; Linux builds</li>
+              <li>• Global capture shortcuts</li>
+              <li>• Non-destructive editor &amp; opaque redaction</li>
+              <li>• Perceptual similar-image comparison</li>
+              <li>• Hindi &amp; Marathi offline OCR packs</li>
+              <li>• Optional Encrypted Vault &amp; auto-lock</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>P2 — Intelligence</strong>
+              <span class="badge badge-neutral">Future</span>
+            </div>
+            <ul class="roadmap-list">
+              <li>• Opt-in local semantic search</li>
+              <li>• Local visual model classification</li>
+              <li>• Natural-language date filtering</li>
+              <li>• Structured receipt &amp; invoice extraction</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ ACCORDION -->
+    <section id="faq" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+        </div>
+
+        <div class="faq-wrap" id="faqWrap">
+          <div class="faq-item open">
+            <button class="faq-q"><span>Does SnapVault require an internet connection?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-a">No. Every P0 feature—import, thumbnailing, local OCR, FTS5 search, QR decoding, duplicates, and backup—runs 100% offline after installation.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>Will SnapVault delete or move my original files?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-a">Never. Managed imports copy your image bytes safely into SnapVault’s app-owned folder. Trashing a duplicate or screenshot removes only the managed record—your external originals remain untouched.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>How does it handle large libraries (100,000+ screenshots)?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-a">The gallery uses virtualized paging, bounded background workers, and SQLite FTS5 indexing—engineered around a P95 target of under 200 ms for indexed keyword search on reference hardware.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>Is SnapVault free and open source?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-a">Yes, the core offline desktop app is proposed as free with open-source distribution (subject to final license selection). No core features are locked behind an online account.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>When are macOS and Linux builds coming?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-a">Windows is the launch platform (P0). macOS and Linux builds are planned for P1 after platform-specific permissions, watchers, and installer testing.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. FINAL CTA BAND -->
+    <section>
+      <div class="container">
+        <div class="cta-band">
+          <h2>Reclaim your screenshot folder today.</h2>
+          <p>Download SnapVault for Windows and find any invoice, error log, code snippet, or QR code in seconds—completely offline.</p>
+          <button class="btn btn-primary" onclick="triggerDownload()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Windows (Free)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/></svg>
+        <strong style="color:var(--text-primary);">SnapVault</strong>
+        <span>· Free, open-source, offline screenshot library.</span>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+        <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/akshay-tare/SnapVault/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener noreferrer">User Guide</a>
+        <a href="https://github.com/akshay-tare/SnapVault/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer">Developer Guide</a>
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://buymeacoffee.com/akshaytare" target="_blank" rel="noopener noreferrer" style="background:#FFDD00;color:#111827;padding:5px 10px;border-radius:6px;font-weight:600;">☕ Buy me a coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DOWNLOAD TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toastText">SnapVault installer download simulated (Windows x64, v1.0.0)</span>
+  </div>
+
+  <script>
+    /* ============================================================
+       INLINE SVG THUMBNAILS (Zero external images)
+       ============================================================ */
+    function thumbSvg(kind) {
+      if (kind === 'invoice' || kind === 'northbridge') {
+        return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="100" fill="#FFFFFF"/>
+          <rect x="10" y="10" width="16" height="16" rx="4" fill="#345CF4"/>
+          <text x="32" y="19" font-size="7" font-weight="800" fill="#0F172A">Northbridge</text>
+          <text x="148" y="20" text-anchor="end" font-size="8" font-weight="800" fill="#0F172A">INVOICE</text>
+          <rect x="92" y="28" width="56" height="11" rx="2" fill="#FFF1A6"/>
+          <text x="145" y="36" text-anchor="end" font-size="5.5" font-weight="700" fill="#0F172A">INV-10487</text>
+          <rect x="10" y="48" width="138" height="10" rx="2" fill="#F1F5F9"/>
+          <rect x="10" y="64" width="110" height="7" rx="2" fill="#E2E8F0"/>
+          <rect x="96" y="78" width="52" height="12" rx="3" fill="#DBEAFE"/>
+          <text x="144" y="87" text-anchor="end" font-size="6.5" font-weight="700" fill="#1E3A8A">$298.00</text>
+        </svg>`;
+      }
+      if (kind === 'novatech') {
+        return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="100" fill="#FFFFFF"/>
+          <rect x="10" y="10" width="16" height="16" rx="4" fill="#2563EB"/>
+          <text x="32" y="20" font-size="7" font-weight="800" fill="#0F172A">NovaTech</text>
+          <text x="148" y="20" text-anchor="end" font-size="8" font-weight="800" fill="#0F172A">INVOICE</text>
+          <rect x="10" y="36" width="140" height="12" rx="2" fill="#DBEAFE"/>
+          <rect x="10" y="54" width="120" height="6" rx="2" fill="#E2E8F0"/>
+          <rect x="10" y="64" width="90" height="6" rx="2" fill="#E2E8F0"/>
+          <rect x="96" y="76" width="54" height="13" rx="3" fill="#DBEAFE"/>
+          <text x="145" y="85" text-anchor="end" font-size="6.5" font-weight="800" fill="#0F172A">$145.06</text>
+        </svg>`;
+      }
+      if (kind === 'cedar') {
+        return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="100" fill="#FAF9F6"/>
+          <text x="80" y="22" text-anchor="middle" font-size="9" font-weight="800" fill="#1E293B">Cedar Café</text>
+          <rect x="44" y="30" width="72" height="10" rx="2" fill="#FFF1A6"/>
+          <text x="80" y="38" text-anchor="middle" font-size="5.5" font-weight="700" fill="#0F172A">Invoice: CC-7829</text>
+          <line x1="28" y1="50" x2="132" y2="50" stroke="#CBD5E1" stroke-dasharray="2 2"/>
+          <text x="32" y="66" font-size="6" fill="#334155">Latte &amp; Croissant</text>
+          <text x="128" y="66" text-anchor="end" font-size="6" font-weight="700" fill="#0F172A">$24.60</text>
+          <text x="80" y="84" text-anchor="middle" font-size="5.5" fill="#64748B">Mar 8, 2025</text>
+        </svg>`;
+      }
+      if (kind === 'code') {
+        return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="100" fill="#0F172A"/>
+          <rect width="160" height="14" fill="#1E293B"/>
+          <circle cx="8" cy="7" r="2" fill="#EF4444"/><circle cx="15" cy="7" r="2" fill="#F59E0B"/><circle cx="22" cy="7" r="2" fill="#22C55E"/>
+          <text x="10" y="32" font-family="monospace" font-size="6.5" fill="#C084FC">useEffect</text><text x="48" y="32" font-family="monospace" font-size="6.5" fill="#E2E8F0">(() =&gt; {</text>
+          <text x="18" y="45" font-family="monospace" font-size="6.5" fill="#86EFAC">fetchIndex()</text>
+          <text x="10" y="58" font-family="monospace" font-size="6.5" fill="#E2E8F0">}, [query]);</text>
+        </svg>`;
+      }
+      if (kind === 'upi') {
+        return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="100" fill="#F8FAFC"/>
+          <rect x="26" y="10" width="108" height="80" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <circle cx="80" cy="28" r="9" fill="#DCFCE7"/>
+          <text x="80" y="31" text-anchor="middle" font-size="8" fill="#166534">✓</text>
+          <text x="80" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">₹6500.00</text>
+          <text x="80" y="64" text-anchor="middle" font-size="6" fill="#64748B">Paid · UPI Ref 4029183</text>
+          <rect x="44" y="72" width="72" height="10" rx="3" fill="#E8EDFF"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="100" fill="#1E293B"/>
+        <circle cx="24" cy="24" r="10" fill="#F8FAFC"/>
+        <text x="42" y="26" font-size="8" font-weight="700" fill="#FFFFFF">GitHub Actions</text>
+        <rect x="14" y="46" width="132" height="14" rx="3" fill="#064E3B"/>
+        <text x="22" y="55" font-size="6" fill="#86EFAC">✓ build-windows-x64 passed</text>
+        <rect x="14" y="66" width="132" height="14" rx="3" fill="#0F172A"/>
+        <text x="22" y="75" font-size="6" fill="#94A3B8">release-v1.0.0 · 42s</text>
+      </svg>`;
+    }
+
+    // Populate Hero mockup thumbnails
+    document.getElementById('mockArt1').innerHTML = thumbSvg('northbridge');
+    document.getElementById('mockArt2').innerHTML = thumbSvg('novatech');
+    document.getElementById('mockArt3').innerHTML = thumbSvg('cedar');
+
+    /* ============================================================
+       THEME TOGGLE
+       ============================================================ */
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      themeIcon.innerHTML = next === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    });
+
+    /* ============================================================
+       DOWNLOAD TOAST
+       ============================================================ */
+    let toastTimer;
+    function triggerDownload() {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      if (toastText) {
+        toastText.textContent = 'Opening SnapVault releases on GitHub…';
+      }
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      window.open('https://github.com/akshay-tare/SnapVault/releases', '_blank', 'noopener,noreferrer');
+    }
+
+    /* ============================================================
+       INTERACTIVE OCR SEARCH DEMO
+       ============================================================ */
+    const demoDataset = [
+      { name: 'northbridge-invoice.png', date: 'Mar 10, 2025', kind: 'northbridge', ocr: 'Northbridge Supplies · Invoice No. INV-10487 · Office Chair (2) · Total $298.00', status: 'OCR complete' },
+      { name: 'novatech-december.png', date: 'Dec 10, 2024', kind: 'novatech', ocr: 'NovaTech Solutions · INVOICE INV-2024-0376 · SnapSync Pro Annual Plan · Total: $145.06', status: 'OCR complete' },
+      { name: 'react-search-hook.png', date: 'Jan 26, 2025', kind: 'code', ocr: 'useEffect(() => { const timer = setTimeout(() => runFtsQuery(query), 120); return () => clearTimeout(timer); }, [query]);', status: 'OCR complete' },
+      { name: 'rent-payment-receipt.png', date: 'Jan 22, 2025', kind: 'upi', ocr: 'Payment successful · ₹6500 paid via UPI · Ref 4029183 · Status: Completed', status: 'OCR complete' },
+      { name: 'github-release-ci.png', date: 'Jan 20, 2025', kind: 'github', ocr: 'GitHub Actions · build-windows-x64 passed · tag release-v1.0.0 completed in 42s', status: 'OCR complete' }
+    ];
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function highlightText(text, query) {
+      if (!query) return escapeHtml(text);
+      const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+      return escapeHtml(text).replace(re, '<mark>$1</mark>');
+    }
+    function renderDemo(query) {
+      const q = query.trim();
+      const ql = q.toLowerCase();
+      const rows = q ? demoDataset.filter(d => d.name.toLowerCase().includes(ql) || d.ocr.toLowerCase().includes(ql)) : demoDataset;
+      document.getElementById('demoCount').textContent = q
+        ? `${rows.length} matching screenshot${rows.length === 1 ? '' : 's'} for “${q}”`
+        : `Showing all ${rows.length} sample screenshots`;
+      document.getElementById('demoRows').innerHTML = rows.length
+        ? rows.map(r => `
+          <div class="demo-row">
+            <div class="m-thumb" style="width:108px;height:64px;">${thumbSvg(r.kind)}</div>
             <div>
-              <div class="pill">Superpower · Offline OCR</div>
-              <h2 style="font-size: 30px; letter-spacing: -0.02em; margin-bottom: 10px">
-                Every word inside your screenshots, instantly searchable.
-              </h2>
-              <p style="color: var(--text-secondary); font-size: 15px">
-                Stop scrolling through hundreds of files named <code>Screenshot (482).png</code>.
-                SnapVault reads your screenshots privately on your own computer.
-              </p>
-              <ul class="ocr-list">
-                <li>
-                  <span>⚡</span>
-                  <div>
-                    <strong>One-click "Scan all text"</strong> — Runs smoothly in the background
-                    with a live progress bar and pause/stop control.
-                  </div>
-                </li>
-                <li>
-                  <span>📝</span>
-                  <div>
-                    <strong>Side-by-side reader</strong> — Preview the image next to the detected
-                    text, expand either to full screen, fix typos, or export to <code>.txt</code>.
-                  </div>
-                </li>
-                <li>
-                  <span>🗂️</span>
-                  <div>
-                    <strong>Automatic sorting</strong> — Uses detected text to sort receipts,
-                    errors, code, charts, and designs automatically.
-                  </div>
-                </li>
-              </ul>
+              <div style="font-size:13px;font-weight:700;">${highlightText(r.name, q)}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${r.date}</div>
             </div>
+            <div class="demo-snippet hide-sm">${highlightText(r.ocr, q)}</div>
+            <span class="badge badge-success hide-sm" style="font-size:11px;">✓ ${r.status}</span>
+          </div>`).join('')
+        : `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:13.5px;">No sample screenshots match “${escapeHtml(q)}”. Try <strong>invoice</strong>, <strong>useEffect</strong>, <strong>₹6500</strong>, or <strong>GitHub</strong>.</div>`;
+    }
 
-            <div class="ocr-demo">
-              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600">
-                <span>Scanning text: 338 / 456</span>
-                <span style="color: var(--primary)">74%</span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill"></div>
-              </div>
-              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px">
-                336 ok · 2 failed · Screenshot 2026-12-28.png
-              </div>
-              <div style="background: var(--surface); border-radius: 8px; padding: 12px; font-size: 12px; color: var(--text-secondary)">
-                “Found matching text in <strong>456 screenshots</strong> — ready for instant
-                <code>Ctrl + K</code> search.”
-              </div>
-            </div>
-          </div>
+    const demoInput = document.getElementById('demoSearchInput');
+    const chips = document.querySelectorAll('.chip[data-query]');
+    demoInput.addEventListener('input', e => {
+      chips.forEach(c => c.classList.toggle('active', c.dataset.query === e.target.value));
+      renderDemo(e.target.value);
+    });
+    chips.forEach(c => c.addEventListener('click', () => {
+      demoInput.value = c.dataset.query;
+      chips.forEach(x => x.classList.toggle('active', x === c));
+      renderDemo(c.dataset.query);
+    }));
+    renderDemo('invoice');
+
+    /* ============================================================
+       PERSONA TABS
+       ============================================================ */
+    const personas = {
+      dev: {
+        title: 'Find stack traces, console logs & code snippets instantly',
+        desc: 'Search inside terminal captures and error dialogs by exact text—without uploading proprietary source code to a cloud OCR service.',
+        bullets: ['Exact keyword & phrase matching', 'Automatic Development & Errors categories', 'Copy raw or corrected code text'],
+        art: 'code'
+      },
+      design: {
+        title: 'Build a fast, searchable visual inspiration archive',
+        desc: 'Organize UI patterns, wireframe versions, and product screenshots into collections and tags while preserving original image quality.',
+        bullets: ['Adjustable thumbnail grid & timeline views', 'Side-by-side exact duplicate cleanup', 'Collections never duplicate or move files'],
+        art: 'github'
+      },
+      research: {
+        title: 'Retrieve diagrams, articles & quotes from any lecture',
+        desc: 'Turn hundreds of captured slides and reading excerpts into a structured offline reference library you can search before exams or deadlines.',
+        bullets: ['Offline SQLite FTS5 indexing', 'User-editable OCR correction notes', 'Export extracted text as plain TXT'],
+        art: 'novatech'
+      },
+      pros: {
+        title: 'Track receipts, invoices & QR codes safely on your PC',
+        desc: 'Quickly pull up order numbers, monthly bills, and payment screenshots without digging through Downloads or cloud folders.',
+        bullets: ['Instant search for totals like ₹6500', 'Validated http(s) QR link confirmation', 'Verified local backup & restore'],
+        art: 'upi'
+      }
+    };
+    function renderPersona(key) {
+      const p = personas[key];
+      document.getElementById('personaPanel').innerHTML = `
+        <div>
+          <h3 style="font-size:19px;font-weight:700;margin-bottom:8px;">${p.title}</h3>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:14px;">${p.desc}</p>
+          <ul class="bento-list">${p.bullets.map(b => `<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${b}</li>`).join('')}</ul>
         </div>
-      </section>
-
-      <section id="features">
-        <div class="container">
-          <div class="section-head">
-            <h2>Everything you need to tame screenshot chaos</h2>
-            <p>Fast, clean, and thoughtfully designed for everyday use.</p>
-          </div>
-          <div class="grid-3">
-            <div class="card">
-              <div class="card-icon">📥</div>
-              <h3>Auto-Watch &amp; Instant Capture</h3>
-              <p>
-                Automatically watch your Screenshots folder, drag &amp; drop files, paste with
-                <code>Ctrl + V</code>, or capture your screen from anywhere with
-                <code>Ctrl + Shift + S</code>.
-              </p>
-            </div>
-            <div class="card">
-              <div class="card-icon">🧹</div>
-              <h3>Smart Duplicate Cleanup</h3>
-              <p>
-                Find exact matching copies and similar-looking screenshots side-by-side. Tag,
-                group into collections, or move extras to Trash in one click.
-              </p>
-            </div>
-            <div class="card">
-              <div class="card-icon">🖍️</div>
-              <h3>Built-in Edit &amp; Redact</h3>
-              <p>
-                Highlight, outline, rotate, and permanently black out sensitive info on a safe
-                edited copy — your original screenshot is never touched.
-              </p>
-            </div>
-            <div class="card">
-              <div class="card-icon">📱</div>
-              <h3>Safe QR Code Reader</h3>
-              <p>
-                View and copy QR code contents offline. Website links always ask for confirmation
-                showing the exact address before opening.
-              </p>
-            </div>
-            <div class="card">
-              <div class="card-icon">🗂️</div>
-              <h3>Organize Your Way</h3>
-              <p>
-                Use Favorites, Tags (with rename &amp; delete), Categories, Collections, Timeline
-                view, and saved Smart Views that update automatically.
-              </p>
-            </div>
-            <div class="card">
-              <div class="card-icon">🛡️</div>
-              <h3>Verified Backups</h3>
-              <p>
-                Create verified backups outside your library and restore into a new folder while
-                keeping your current library safe and untouched.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="privacy" style="background: var(--surface); border-block: 1px solid var(--border-subtle)">
-        <div class="container">
-          <div class="section-head">
-            <h2>Private by design. Not by promise.</h2>
-            <p>Your screenshots stay on your computer — always.</p>
-          </div>
-          <div class="grid-3">
-            <div class="card">
-              <h3>Zero Cloud, Zero Accounts</h3>
-              <p>Works completely offline after installation. No sign-in walls or tracking.</p>
-            </div>
-            <div class="card">
-              <h3>Originals Stay Safe</h3>
-              <p>
-                SnapVault keeps its own copy and never moves, renames, or deletes your original
-                files in other folders.
-              </p>
-            </div>
-            <div class="card">
-              <h3>Open Source (MIT)</h3>
-              <p>
-                Inspect every line of code on GitHub. Always free — supported voluntarily by
-                people who love the app.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="faq">
-        <div class="container">
-          <div class="section-head">
-            <h2>Frequently asked questions</h2>
-          </div>
-          <div class="faq">
-            <details open>
-              <summary>Does SnapVault upload my screenshots anywhere?</summary>
-              <p>
-                No. Everything — including text recognition (OCR), search, QR reading, and
-                duplicate detection — runs 100% locally on your computer.
-              </p>
-            </details>
-            <details>
-              <summary>Does deleting in SnapVault delete my original files?</summary>
-              <p>
-                No. Moving to Trash or deleting permanently in SnapVault only affects SnapVault's
-                own copy. Your original files in other folders stay untouched.
-              </p>
-            </details>
-            <details>
-              <summary>How do I capture a screenshot straight into SnapVault?</summary>
-              <p>
-                Press <strong>Ctrl + Shift + S</strong> from anywhere, click
-                <strong>Capture</strong> in the top bar, paste with <strong>Ctrl + V</strong>, or
-                let SnapVault watch your default Screenshots folder automatically.
-              </p>
-            </details>
-            <details>
-              <summary>Is SnapVault really free?</summary>
-              <p>
-                Yes — completely free and open-source under the MIT License. If you find it
-                useful, you can voluntarily buy me a coffee to support ongoing updates.
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <div class="container footer-inner">
-        <div>© 2026 SnapVault · Free &amp; Open Source (MIT License)</div>
-        <div class="footer-links">
-          <a href="https://github.com/akshay-tare/SnapVault">GitHub</a>
-          <a href="https://github.com/akshay-tare/SnapVault/blob/main/docs/USER_GUIDE.md">
-            User Guide
-          </a>
-          <a href="https://github.com/akshay-tare/SnapVault/blob/main/docs/DEVELOPER_GUIDE.md">
-            Developer Guide
-          </a>
-          <a href="https://buymeacoffee.com/akshaytare" class="btn btn-coffee btn-sm">
-            ☕ Buy me a coffee
-          </a>
-        </div>
-      </div>
-    </footer>
-
-    <script>
-      const toggle = document.getElementById("themeToggle");
-      toggle.addEventListener("click", () => {
-        const root = document.documentElement;
-        root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        <div class="m-thumb" style="width:100%;height:auto;aspect-ratio:16/10;border-radius:8px;">${thumbSvg(p.art)}</div>`;
+    }
+    document.querySelectorAll('.tab-btn[data-persona]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn[data-persona]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPersona(btn.dataset.persona);
       });
-    </script>
-  </body>
+    });
+    renderPersona('dev');
+
+    /* ============================================================
+       FAQ ACCORDION
+       ============================================================ */
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+  </script>
+</body>
 </html>
