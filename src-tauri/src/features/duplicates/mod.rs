@@ -1,3 +1,8 @@
+//! Exact (SHA-256) and visually similar (64-bit perceptual dHash) duplicate grouping.
+//!
+//! Duplicate review is strictly non-destructive: groups are read-only proposals
+//! until the user explicitly selects records to tag, group, or move to Trash.
+
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 

@@ -1,3 +1,7 @@
+/**
+ * Organization screens: Categories (with one-click Auto-sort), Tags (with inline
+ * Rename and Delete), Collections, and dynamic Smart Collections (saved keyword views).
+ */
 import { useEffect, useState } from "react";
 import { FolderKanban, Plus, Sparkles, Tag, Trash2 } from "lucide-react";
 import { ipcClient } from "@/shared/ipc/client";

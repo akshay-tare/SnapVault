@@ -1,3 +1,10 @@
+//! Non-destructive managed screenshot import pipeline.
+//!
+//! Flow: validate image content & size limits -> stream copy + SHA-256 into staging
+//! -> atomically commit immutable content-addressed blob -> insert SQLite records in
+//! one transaction -> enqueue derived jobs & sync FTS5 index. Source files are never
+//! modified, moved, or deleted.
+
 use std::path::{Path, PathBuf};
 
 use rusqlite::{params, Connection};

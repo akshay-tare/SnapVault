@@ -1,3 +1,8 @@
+//! Ordered, append-only SQLite schema migration runner and default category seeding.
+//!
+//! Once released, migration SQL files are immutable. Each migration executes inside
+//! its own transaction and is recorded in `schema_migrations`.
+
 use rusqlite::{params, Connection};
 
 use crate::contracts::{AppError, AppResult};

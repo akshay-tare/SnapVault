@@ -1,3 +1,9 @@
+//! Parameterized SQLite queries for screenshots, filtering, FTS5 search, and lifecycle.
+//!
+//! Guarantees that trashed rows (`deleted_at IS NOT NULL`) are excluded from default
+//! library views and search results, and that `purge_items` removes managed blobs only
+//! when zero surviving screenshot references remain.
+
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::contracts::{AppError, AppResult};

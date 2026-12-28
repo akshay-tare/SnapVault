@@ -1,3 +1,6 @@
+//! SQLite connection setup enforcing durability and referential integrity pragmas
+//! (`foreign_keys = ON`, `WAL`, `synchronous = FULL`, and 5 s busy timeout).
+
 use std::path::Path;
 use std::time::Duration;
 

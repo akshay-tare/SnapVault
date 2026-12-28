@@ -1,3 +1,9 @@
+//! Content-addressed immutable blob staging and atomic commit.
+//!
+//! Streams bytes into a temporary `.part` file inside `staging/` while computing
+//! SHA-256 and enforcing the 100 MB cap, then promotes atomically into `blobs/`.
+//! Existing identical blobs are reused without overwriting or touching source files.
+
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::Path;

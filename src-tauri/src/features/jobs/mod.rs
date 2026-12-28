@@ -1,3 +1,8 @@
+//! Persistent SQLite job queue for background processing stages.
+//!
+//! Jobs are deduplicated via `dedupe_key` so repeat imports or retries never spawn
+//! uncontrolled duplicate rows. Failed/cancelled jobs can be re-queued via `retry_job`.
+
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

@@ -1,3 +1,9 @@
+//! Shared native application state managed by Tauri.
+//!
+//! Holds the active SQLite connection and managed library paths behind a `Mutex`.
+//! Heavy operations (image decoding, thumbnailing, OCR, dHash) must always release
+//! this mutex before performing slow I/O or subprocess work.
+
 use std::path::PathBuf;
 use std::sync::Mutex;
 

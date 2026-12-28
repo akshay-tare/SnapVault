@@ -1,3 +1,8 @@
+//! Authorized watched-folder registration and manual rescan helpers.
+//!
+//! Enforces root separation by rejecting any watch path inside the active managed
+//! library folder to prevent endless reimport loops.
+
 pub mod watcher;
 
 use std::path::Path;

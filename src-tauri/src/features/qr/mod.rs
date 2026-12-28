@@ -1,3 +1,8 @@
+//! Offline QR code decoding (pure-Rust `rxing`) and safe payload classification.
+//!
+//! Payloads are classified into `url` (http/https), `unknown` (Wi-Fi/payment/OTP/vCard),
+//! or `text`. Decoded payloads are strictly inert data and are never executed automatically.
+
 use std::path::Path;
 
 use rusqlite::{params, Connection};

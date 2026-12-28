@@ -1,3 +1,9 @@
+/**
+ * Sole raw Tauri `invoke` boundary for the entire frontend.
+ *
+ * Every UI component and feature module must communicate with the Rust native
+ * core through these typed adapters — never importing `@tauri-apps/api/core` directly.
+ */
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AppStateDto,

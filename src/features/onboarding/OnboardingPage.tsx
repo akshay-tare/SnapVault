@@ -1,3 +1,9 @@
+/**
+ * First-launch onboarding screen.
+ *
+ * Pre-fills the OS-default library folder (`Pictures\SnapVault Library`) and offers
+ * an opt-in checkbox to watch the default `Pictures\Screenshots` folder immediately.
+ */
 import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { FolderOpen, ShieldCheck } from "lucide-react";

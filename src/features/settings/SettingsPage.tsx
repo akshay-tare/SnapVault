@@ -1,3 +1,8 @@
+/**
+ * Settings screen managing theme (Light/Dark/System), watched folders, storage usage,
+ * Trash retention, thumbnail cache & search index rebuild, verified backups/restores,
+ * background job inspection, and privacy status disclosures.
+ */
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import {

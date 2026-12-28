@@ -1,3 +1,10 @@
+/**
+ * Two-pane QR code library view.
+ *
+ * Lists locally decoded QR payloads alongside source thumbnails. Provides explicit
+ * Copy actions and requires a confirmation dialog showing the full URL before opening
+ * validated `http://` or `https://` destinations. Non-web payloads remain inert text.
+ */
 import { useEffect, useState } from "react";
 import { Copy, ExternalLink, QrCode, ShieldAlert } from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";

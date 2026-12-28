@@ -1,3 +1,9 @@
+//! Library bootstrap and configuration persistence.
+//!
+//! Stores only non-sensitive metadata (`library_id` and `library_path`) in the
+//! OS config folder via atomic temp-write + rename so interrupted writes cannot
+//! corrupt the pointer to the user's active library.
+
 use std::fs;
 use std::path::{Path, PathBuf};
 

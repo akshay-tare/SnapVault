@@ -1,3 +1,11 @@
+/**
+ * Contextual right-side inspector panel for the selected screenshot.
+ *
+ * Provides three tabs:
+ * - Details: metadata, category override, tags, searchable notes, export, editor, Trash/Purge.
+ * - Text: detected OCR text, single-image scan, editable corrections, Copy, Export TXT.
+ * - QR: locally decoded QR payloads, Rescan, and safe Copy actions.
+ */
 import { useEffect, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import {

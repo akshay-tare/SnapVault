@@ -1,3 +1,8 @@
+//! Managed library path resolution and root confinement checks.
+//!
+//! All content-addressed blob and thumbnail paths are derived from validated
+//! 64-character lowercase SHA-256 hex strings — never from untrusted user input.
+
 use std::path::{Path, PathBuf};
 
 use directories::ProjectDirs;

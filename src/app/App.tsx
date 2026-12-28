@@ -1,3 +1,11 @@
+/**
+ * Root desktop application shell for SnapVault.
+ *
+ * Coordinates the 56 px top bar (global `Ctrl+K` search, screen Capture, Import),
+ * 224 px sidebar navigation, active feature route, optional right inspector, bottom
+ * live sync / OCR progress bar, drag-and-drop and `Ctrl+V` import handlers, fullscreen
+ * preview modal (`←`/`→`, Fit/100%), and Trash Undo toasts.
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";

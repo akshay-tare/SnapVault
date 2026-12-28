@@ -1,3 +1,8 @@
+//! Managed library storage accounting and rebuildable thumbnail cache management.
+//!
+//! Distinguishes deduplicated original blob bytes from rebuildable WebP thumbnails
+//! and the SQLite database/FTS5 index. Clearing thumbnails never touches originals.
+
 use std::path::Path;
 
 use rusqlite::Connection;
