@@ -16,13 +16,13 @@ Turn cluttered folders of screenshots into a fast, organized, searchable persona
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-345CF4?style=flat-square" />
 </p>
 
-[User Guide](docs/USER_GUIDE.md) · [Why SnapVault](#-why-snapvault) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
+[User Guide](docs/USER_GUIDE.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Why SnapVault](#-why-snapvault) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
 
 </div>
 
 ---
 
-> 📖 **New to SnapVault?** Check out the complete **[User Guide →](docs/USER_GUIDE.md)** for step-by-step walkthroughs of every feature, tips, and FAQs.
+> 📖 **New to SnapVault?** Check out the complete **[User Guide →](docs/USER_GUIDE.md)** for step-by-step walkthroughs, or read the **[Developer Guide →](docs/DEVELOPER_GUIDE.md)** for architecture and internals.
 
 ---
 
