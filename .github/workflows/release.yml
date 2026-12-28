@@ -81,7 +81,69 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "SnapVault v__VERSION__"
-          releaseBody: "See the assets below to download and install SnapVault for your platform."
+          releaseBody: |
+            ## ⬇️ Download SnapVault v__VERSION__
+
+            Pick the installer for your computer below. Everything runs **100% offline** — no account, no cloud uploads, no tracking.
+
+            | Platform | Architecture | Recommended | Alternative |
+            | :--- | :--- | :--- | :--- |
+            | **Windows** | 64-bit (`x64`) | [⬇️ **SnapVault-Setup.exe**](https://github.com/akshay-tare/SnapVault/releases/download/v__VERSION__/SnapVault___VERSION___x64-setup.exe) *(includes offline OCR)* | [`.msi` installer](https://github.com/akshay-tare/SnapVault/releases/download/v__VERSION__/SnapVault___VERSION___x64_en-US.msi) |
+            | **macOS** | Apple Silicon (`M1–M4`) | [⬇️ **SnapVault-arm64.dmg**](https://github.com/akshay-tare/SnapVault/releases/download/v__VERSION__/SnapVault___VERSION___aarch64.dmg) | — |
+            | **macOS** | Intel (`x64`) | [⬇️ **SnapVault-x64.dmg**](https://github.com/akshay-tare/SnapVault/releases/download/v__VERSION__/SnapVault___VERSION___x64.dmg) | — |
+            | **Linux** | 64-bit (`x64`) | [⬇️ **SnapVault.AppImage**](https://github.com/akshay-tare/SnapVault/releases/download/v__VERSION__/SnapVault___VERSION___amd64.AppImage) | [`.deb` package](https://github.com/akshay-tare/SnapVault/releases/download/v__VERSION__/SnapVault___VERSION___amd64.deb) |
+
+            > **Note:** All original screenshots are left untouched — SnapVault copies images safely into your managed local library.
+
+            ---
+
+            ## ✨ What’s inside SnapVault v__VERSION__
+
+            ### 🔍 Instant Offline OCR & Search
+            - **Built-in offline text recognition** with one-click **Scan all text**, live progress bar, and pause/stop controls
+            - **Side-by-side reader** with full-screen image preview, full-screen raw text modal, and editable corrections that never overwrite raw OCR
+            - **Blazing-fast `Ctrl+K` search** across text, filenames, tags, and dates *(benchmarked at **0.15 ms** on 100,000+ screenshots)*
+
+            ### 🗂️ Smart Organization & Duplicate Cleanup
+            - **Auto-sorting categories** (13 built-in categories with manual override)
+            - **Exact & similar-image duplicate review** with group selection and batch **Tag / Collection / Trash** actions
+            - **Multi-select** (`Ctrl`/`Cmd`, `Shift`, `Ctrl+A`, `Esc`), inline tag rename/delete, smart collections, and date-range filters
+            - **Safe Trash** with undo toast and configurable retention (default 30 days)
+
+            ### 📸 Capture, QR Codes & Non-Destructive Editor
+            - **Auto-watch folders** with non-blocking background sync and live status bar
+            - **Direct screen capture** (`Ctrl+Shift+S`), clipboard paste (`Ctrl+V`), and drag-and-drop import
+            - **Safe QR code library** with confirmation before opening `http(s)` links
+            - **Built-in editor** with crop, annotations, and opaque redaction (originals stay untouched)
+
+            ### 🔒 Privacy & Backups
+            - **100% local & offline** — zero accounts, zero telemetry, zero cloud OCR
+            - **Verified local backup & staged restore** with integrity checks
+
+            ---
+
+            ## ⚡ Quick Install Notes
+
+            <details>
+            <summary><b>Windows (SmartScreen notice)</b></summary>
+            Because this open-source build is not yet code-signed, Windows may show a SmartScreen warning. Click <b>More info → Run anyway</b>. The Windows installer bundles Tesseract OCR so offline text recognition works right out of the box.
+            </details>
+
+            <details>
+            <summary><b>macOS (Gatekeeper notice)</b></summary>
+            Drag SnapVault to <b>Applications</b>. If macOS says the app cannot be verified on first launch, right-click it in Applications → <b>Open</b>, or run <code>xattr -cr /Applications/SnapVault.app</code>.
+            </details>
+
+            <details>
+            <summary><b>Linux (AppImage / .deb)</b></summary>
+            For AppImage, make it executable with <code>chmod +x SnapVault_*.AppImage</code> and launch it. For Ubuntu/Debian, install with <code>sudo dpkg -i SnapVault_*.deb</code>.
+            </details>
+
+            ---
+
+            ## 📚 Helpful Links
+
+            [🌐 Website](https://akshay-tare.github.io/SnapVault/) · [📖 User Guide](https://github.com/akshay-tare/SnapVault/blob/main/docs/USER_GUIDE.md) · [🛠️ Developer Guide](https://github.com/akshay-tare/SnapVault/blob/main/docs/DEVELOPER_GUIDE.md) · [🐛 Report an Issue](https://github.com/akshay-tare/SnapVault/issues) · [☕ Buy me a coffee](https://buymeacoffee.com/akshaytare)
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
