@@ -34,6 +34,20 @@ pub fn resolve_tesseract_command() -> Option<PathBuf> {
         return Some(PathBuf::from("tesseract"));
     }
 
+    // Standard Windows install locations fallback (works even if PATH hasn't been refreshed)
+    #[cfg(target_os = "windows")]
+    {
+        let win_candidates = [
+            PathBuf::from(r"C:\Program Files\Tesseract-OCR\tesseract.exe"),
+            PathBuf::from(r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"),
+        ];
+        for candidate in win_candidates {
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+
     None
 }
 
