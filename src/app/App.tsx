@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
   Camera,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -14,6 +15,7 @@ import {
   HardDrive,
   Images,
   QrCode,
+  RefreshCw,
   Search,
   Settings,
   Star,
@@ -115,6 +117,12 @@ export function App() {
   const [previewZoom100, setPreviewZoom100] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [draggingFiles, setDraggingFiles] = useState(false);
+  const [syncState, setSyncState] = useState<{
+    active: boolean;
+    processed: number;
+    total: number;
+    currentFile: string;
+  }>({ active: false, processed: 0, total: 0, currentFile: "" });
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Sync theme to document root
@@ -235,19 +243,33 @@ export function App() {
     return () => window.removeEventListener("paste", onPaste);
   }, [appState?.initialized, dispatch]);
 
-  // Listen to native library change events
+  // Listen to native library change and background sync progress events
   useEffect(() => {
     if (!isTauriRuntime()) return;
-    let unlisten: (() => void) | undefined;
+    let unlistenLib: (() => void) | undefined;
+    let unlistenSync: (() => void) | undefined;
     listen("library:changed", () => {
       dispatch(bumpRefresh());
     })
       .then((fn) => {
-        unlisten = fn;
+        unlistenLib = fn;
+      })
+      .catch(() => undefined);
+    listen<{
+      active: boolean;
+      processed: number;
+      total: number;
+      currentFile: string;
+    }>("sync:progress", (event) => {
+      setSyncState(event.payload);
+    })
+      .then((fn) => {
+        unlistenSync = fn;
       })
       .catch(() => undefined);
     return () => {
-      if (unlisten) unlisten();
+      if (unlistenLib) unlistenLib();
+      if (unlistenSync) unlistenSync();
     };
   }, [dispatch]);
 
@@ -738,6 +760,41 @@ export function App() {
           />
         )}
       </div>
+
+      {/* Bottom sync status bar */}
+      <footer className="flex h-7 shrink-0 items-center justify-between border-t border-[var(--border)] bg-[var(--surface)] px-4 text-[11px] text-[var(--text-secondary)]">
+        {syncState.active ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <RefreshCw className="h-3 w-3 shrink-0 animate-spin text-[var(--primary)]" />
+            <span className="tabular font-medium text-[var(--text-primary)]">
+              Syncing {syncState.processed} / {syncState.total}
+            </span>
+            <div className="h-1.5 w-36 overflow-hidden rounded-full bg-[var(--border-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--primary)] transition-all duration-200"
+                style={{
+                  width: `${
+                    syncState.total > 0
+                      ? Math.min(100, Math.round((syncState.processed / syncState.total) * 100))
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+            {syncState.currentFile && (
+              <span className="truncate text-[var(--text-muted)]">{syncState.currentFile}</span>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 className="h-3 w-3 text-[var(--success)]" />
+            <span>Up to date</span>
+          </div>
+        )}
+        <div className="tabular shrink-0 text-[var(--text-muted)]">
+          {counts.all} screenshots · {formatFileSize(counts.totalBytes)}
+        </div>
+      </footer>
 
       {/* Drag & drop import overlay */}
       {draggingFiles && (

@@ -3,11 +3,21 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::app::state::AppState;
 use crate::features::imports::import_files;
 use crate::features::watched_folders::list_watch_folders;
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SyncProgressPayload {
+    active: bool,
+    processed: usize,
+    total: usize,
+    current_file: String,
+}
 
 fn is_supported_image(path: &std::path::Path) -> bool {
     path.extension()
@@ -31,6 +41,8 @@ pub fn spawn_background_watcher(app: AppHandle) {
         let mut last_sync = Instant::now() - Duration::from_secs(60);
         let mut pending: Vec<PathBuf> = Vec::new();
         let mut last_event = Instant::now();
+        let mut batch_total: usize = 0;
+        let mut batch_processed: usize = 0;
 
         loop {
             // Periodically reconcile registered watch roots from SQLite
@@ -110,13 +122,34 @@ pub fn spawn_background_watcher(app: AppHandle) {
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
 
-            // Flush debounced batch in small chunks so the DB lock is never held long
-            if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(800) {
-                let take_n = pending.len().min(20);
-                let batch: Vec<String> = pending
-                    .drain(..take_n)
+            // Flush debounced batch in tiny chunks (5 files) so UI stays 100% responsive
+            if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(500) {
+                if batch_total < batch_processed + pending.len() {
+                    batch_total = batch_processed + pending.len();
+                }
+
+                let take_n = pending.len().min(5);
+                let chunk: Vec<PathBuf> = pending.drain(..take_n).collect();
+                let current_file = chunk
+                    .last()
+                    .and_then(|p| p.file_name())
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("")
+                    .to_string();
+                let batch: Vec<String> = chunk
+                    .iter()
                     .map(|p| p.to_string_lossy().to_string())
                     .collect();
+
+                let _ = app.emit(
+                    "sync:progress",
+                    SyncProgressPayload {
+                        active: true,
+                        processed: batch_processed,
+                        total: batch_total,
+                        current_file: current_file.clone(),
+                    },
+                );
 
                 if let Some(state) = app.try_state::<AppState>() {
                     if let Ok(mut guard) = state.active.lock() {
@@ -130,6 +163,34 @@ pub fn spawn_background_watcher(app: AppHandle) {
                             }
                         }
                     }
+                }
+
+                batch_processed += batch.len();
+
+                if pending.is_empty() {
+                    let _ = app.emit(
+                        "sync:progress",
+                        SyncProgressPayload {
+                            active: false,
+                            processed: batch_total,
+                            total: batch_total,
+                            current_file: String::new(),
+                        },
+                    );
+                    batch_total = 0;
+                    batch_processed = 0;
+                } else {
+                    let _ = app.emit(
+                        "sync:progress",
+                        SyncProgressPayload {
+                            active: true,
+                            processed: batch_processed,
+                            total: batch_total,
+                            current_file,
+                        },
+                    );
+                    // Yield briefly so interactive UI queries can always grab the DB lock
+                    std::thread::sleep(Duration::from_millis(60));
                 }
             }
         }
