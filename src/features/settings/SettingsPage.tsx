@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
+  Coffee,
   FolderPlus,
   HardDrive,
   Monitor,
@@ -506,6 +507,24 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
               drive encryption (such as BitLocker) for extra protection.
             </p>
           </div>
+        </section>
+
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4 text-xs">
+          <div>
+            <p className="font-semibold text-[var(--text-primary)]">Support SnapVault</p>
+            <p className="mt-0.5 text-[var(--text-secondary)]">
+              SnapVault is free and open-source. Voluntary support helps keep it maintained.
+            </p>
+          </div>
+          <a
+            href="https://buymeacoffee.com/akshaytare"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-[#FFDD00] px-3 font-semibold text-black hover:opacity-90"
+          >
+            <Coffee className="h-3.5 w-3.5" />
+            Buy me a coffee
+          </a>
         </section>
       </div>
 

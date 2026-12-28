@@ -15,6 +15,7 @@ SnapVault uses **built-in offline text recognition (OCR)** to turn your cluttere
   <img alt="Privacy" src="https://img.shields.io/badge/privacy-zero_cloud-166534?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-345CF4?style=flat-square" />
+  <a href="https://buymeacoffee.com/akshaytare"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=000000" /></a>
 </p>
 
 [User Guide](docs/USER_GUIDE.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Why SnapVault](#-why-snapvault) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
@@ -127,6 +128,7 @@ See [src-tauri/resources/ocr/README.md](src-tauri/resources/ocr/README.md) for d
 <div align="center">
 
 Released under the [MIT License](LICENSE).  
-Built with care for fast, private screenshot organization.
+Built with care for fast, private screenshot organization.  
+Enjoying SnapVault? [☕ Buy me a coffee](https://buymeacoffee.com/akshaytare).
 
 </div>

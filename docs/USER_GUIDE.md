@@ -255,6 +255,6 @@ Install Tesseract locally on Windows with <code>winget install UB-Mannheim.Tesse
 
 <div align="center">
 
-[← Back to SnapVault README](../README.md)
+[← Back to SnapVault README](../README.md) · [☕ Buy me a coffee](https://buymeacoffee.com/akshaytare)
 
 </div>
