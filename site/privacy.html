@@ -166,8 +166,8 @@
     }
 
     footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: 12.5px; color: var(--text-secondary); }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .footer-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; justify-content: center; }
     .footer-links a { color: var(--text-secondary); }
     .footer-links a:hover { color: var(--primary); }
 
@@ -187,9 +187,11 @@
         <span>SnapVault</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="index.html">Home</a>
-        <a href="privacy.html" class="active">Privacy Policy</a>
-        <a href="terms.html">Terms of Use</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="index.html#audience">Audience</a>
+        <a href="index.html#roadmap">What’s New</a>
+        <a href="index.html#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
         <button class="btn-icon" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
@@ -357,10 +359,14 @@
         <span>· Free, open-source, offline screenshot library.</span>
       </div>
       <div class="footer-links">
-        <a href="index.html">Home</a>
+        <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/akshay-tare/SnapVault/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener noreferrer">User Guide</a>
+        <a href="https://github.com/akshay-tare/SnapVault/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer">Developer Guide</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="index.html#faq">FAQ</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms of Use</a>
-        <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://buymeacoffee.com/akshaytare" target="_blank" rel="noopener noreferrer" style="background:#FFDD00;color:#111827;padding:5px 10px;border-radius:6px;font-weight:600;">☕ Buy me a coffee</a>
       </div>
     </div>
