@@ -13,16 +13,51 @@ interface SmartCollection {
 export function CategoriesPage({
   categories,
   onSelectCategory,
+  onChanged,
+  onNotify,
 }: {
   categories: CategoryDto[];
   onSelectCategory: (id: string) => void;
+  onChanged?: () => void;
+  onNotify?: (msg: string) => void;
 }) {
+  const [busy, setBusy] = useState(false);
+
+  const handleAutoCategorize = async () => {
+    setBusy(true);
+    try {
+      const updated = await ipcClient.autoCategorizeAll();
+      onNotify?.(
+        updated > 0
+          ? `Sorted ${updated} screenshot${updated === 1 ? "" : "s"} into categories`
+          : "All screenshots are already sorted",
+      );
+      onChanged?.();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex h-full flex-col overflow-y-auto p-6">
-      <h1 className="mb-1 text-xl font-semibold text-[var(--text-primary)]">Categories</h1>
-      <p className="mb-5 text-xs text-[var(--text-secondary)]">
-        Rule-based and manual categories. Manual overrides are preserved during reprocessing.
-      </p>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="mb-1 text-xl font-semibold text-[var(--text-primary)]">Categories</h1>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Automatically grouped using detected text and filenames. Any category you pick yourself
+            is always kept.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void handleAutoCategorize()}
+          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--primary)] px-3.5 text-sm font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)] disabled:opacity-60"
+        >
+          <Sparkles className="h-4 w-4" />
+          {busy ? "Sorting…" : "Auto-sort screenshots"}
+        </button>
+      </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         {categories.map((cat) => (
           <button

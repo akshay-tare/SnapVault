@@ -221,4 +221,6 @@ export const ipcClient = {
   startBatchOcr: () => invoke<number>("start_batch_ocr"),
 
   cancelBatchOcr: () => invoke<void>("cancel_batch_ocr"),
+
+  autoCategorizeAll: () => invoke<number>("auto_categorize_all"),
 };

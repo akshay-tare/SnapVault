@@ -543,6 +543,8 @@ export function App() {
             dispatch(setActiveCategoryId(id));
             setRoute("all");
           }}
+          onChanged={() => dispatch(bumpRefresh())}
+          onNotify={showToast}
         />
       );
     }

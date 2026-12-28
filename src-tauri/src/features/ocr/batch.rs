@@ -215,6 +215,16 @@ pub fn start_batch_ocr(app: AppHandle, state: &AppState) -> AppResult<usize> {
             }
         }
 
+        // Re-run rule-based auto-categorization using newly extracted text (preserves manual overrides)
+        if let Some(app_state) = app.try_state::<AppState>() {
+            if let Ok(guard) = app_state.active.lock() {
+                if let Some(lib) = guard.as_ref() {
+                    let _ = crate::features::organization::classifier::auto_categorize_all(&lib.conn);
+                    let _ = app.emit("library:changed", &lib.id);
+                }
+            }
+        }
+
         BATCH_RUNNING.store(false, Ordering::SeqCst);
         let _ = app.emit(
             "ocr:progress",

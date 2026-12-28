@@ -981,3 +981,15 @@ pub fn start_batch_ocr(app: AppHandle, state: State<'_, AppState>) -> AppResult<
 pub fn cancel_batch_ocr() {
     crate::features::ocr::batch::cancel_batch_ocr();
 }
+
+#[tauri::command]
+pub fn auto_categorize_all(app: AppHandle, state: State<'_, AppState>) -> AppResult<usize> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    let updated = crate::features::organization::classifier::auto_categorize_all(&lib.conn)?;
+    let _ = app.emit("library:changed", &lib.id);
+    Ok(updated)
+}
