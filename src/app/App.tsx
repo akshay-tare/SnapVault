@@ -634,7 +634,7 @@ export function App() {
           <button
             type="button"
             onClick={() => void handleCapture()}
-            title="Capture primary screen"
+            title="Capture primary screen (Ctrl+Shift+S)"
             className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
           >
             <Camera className="h-4 w-4" />

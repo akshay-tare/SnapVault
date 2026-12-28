@@ -862,8 +862,10 @@ pub fn delete_smart_collection(state: State<'_, AppState>, id: String) -> AppRes
     organization::delete_smart_collection(&lib.conn, &id)
 }
 
-#[tauri::command]
-pub fn capture_screen(app: AppHandle, state: State<'_, AppState>) -> AppResult<ImportBatchResult> {
+pub fn capture_primary_screen_into_library(
+    app: &AppHandle,
+    state: &AppState,
+) -> AppResult<ImportBatchResult> {
     #[cfg(target_os = "windows")]
     {
         let tmp_dir = std::env::temp_dir().join("snapvault-capture");
@@ -909,4 +911,9 @@ pub fn capture_screen(app: AppHandle, state: State<'_, AppState>) -> AppResult<I
         let _ = (app, state);
         Err(AppError::internal("Direct screen capture is currently implemented for Windows."))
     }
+}
+
+#[tauri::command]
+pub fn capture_screen(app: AppHandle, state: State<'_, AppState>) -> AppResult<ImportBatchResult> {
+    capture_primary_screen_into_library(&app, &state)
 }

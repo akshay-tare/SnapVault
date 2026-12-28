@@ -14,8 +14,25 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        use tauri::Manager;
+                        if let Some(state) = app.try_state::<AppState>() {
+                            let _ = commands::capture_primary_screen_into_library(app, &state);
+                        }
+                    }
+                })
+                .build(),
+        )
         .manage(app_state)
         .setup(|app| {
+            use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
+            if let Ok(shortcut) = "Ctrl+Shift+S".parse::<Shortcut>() {
+                // Gracefully ignore collision if another app owns Ctrl+Shift+S
+                let _ = app.global_shortcut().register(shortcut);
+            }
             features::watched_folders::watcher::spawn_background_watcher(app.handle().clone());
             Ok(())
         })
