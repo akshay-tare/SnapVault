@@ -18,7 +18,7 @@ SnapVault uses **built-in offline text recognition (OCR)** to turn your cluttere
   <a href="https://buymeacoffee.com/akshaytare"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=000000" /></a>
 </p>
 
-[Download](#-download) · [Website](https://akshay-tare.github.io/SnapVault/) · [User Guide](docs/USER_GUIDE.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
+[Download](#-download) · [Website](https://akshay-tare.github.io/SnapVault/) · [User Guide](docs/USER_GUIDE.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
 
 </div>
 
