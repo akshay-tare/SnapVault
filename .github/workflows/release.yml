@@ -75,7 +75,7 @@ jobs:
           winget install --id UB-Mannheim.TesseractOCR -e --accept-package-agreements --accept-source-agreements
           powershell -ExecutionPolicy Bypass -File scripts/prepare-ocr-windows.ps1
 
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
