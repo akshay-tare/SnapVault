@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import {
   CheckCircle2,
@@ -7,6 +7,7 @@ import {
   FileText,
   Maximize2,
   RefreshCw,
+  Search,
   Sparkles,
   Square,
 } from "lucide-react";
@@ -33,6 +34,36 @@ interface ExtractedTextItem {
   correctedText: string | null;
 }
 
+function StatusBadge({ status }: { status: string }) {
+  if (status === "completed") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--success)]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+        Extracted
+      </span>
+    );
+  }
+  if (status === "no_text") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-hover)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+        No text
+      </span>
+    );
+  }
+  if (status === "failed") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--danger-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--danger)]">
+        Failed
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--warning-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--warning)]">
+      Pending
+    </span>
+  );
+}
+
 export function ExtractedTextPage({
   refreshToken,
   ocrProgress,
@@ -47,6 +78,7 @@ export function ExtractedTextPage({
   onOpenPreview?: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "extracted" | "failed">("all");
+  const [listQuery, setListQuery] = useState("");
   const [items, setItems] = useState<ExtractedTextItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,14 +106,27 @@ export function ExtractedTextPage({
     void load(!hasLoadedOnce);
   }, [filter]);
 
-  // Silent live refresh during background OCR (no flicker)
   useEffect(() => {
     if (hasLoadedOnce) {
       void load(false);
     }
   }, [refreshToken]);
 
-  const active = items.find((i) => i.screenshotId === selectedId) ?? null;
+  const filteredItems = useMemo(() => {
+    const q = listQuery.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (i) =>
+        i.displayName.toLowerCase().includes(q) ||
+        i.rawText.toLowerCase().includes(q) ||
+        (i.correctedText ?? "").toLowerCase().includes(q),
+    );
+  }, [items, listQuery]);
+
+  const active =
+    filteredItems.find((i) => i.screenshotId === selectedId) ??
+    items.find((i) => i.screenshotId === selectedId) ??
+    null;
 
   useEffect(() => {
     setDraft(active?.correctedText ?? "");
@@ -166,14 +211,21 @@ export function ExtractedTextPage({
       ? Math.min(100, Math.round((ocrProgress.processed / ocrProgress.total) * 100))
       : 0;
   const showFinishedSummary = !isBatchActive && ocrProgress.total > 0;
+  const hasCorrectionChanges = active !== null && draft !== (active.correctedText ?? "");
+  const wordCount = active?.rawText
+    ? active.rawText.trim().split(/\s+/).filter(Boolean).length
+    : 0;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-3.5">
+    <div className="flex h-full flex-col overflow-hidden bg-[var(--canvas)]">
+      {/* Top header */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-3">
         <div>
-          <h1 className="text-xl font-semibold text-[var(--text-primary)]">Extracted text</h1>
+          <h1 className="text-lg font-semibold leading-6 text-[var(--text-primary)]">
+            Extracted text
+          </h1>
           <p className="text-xs text-[var(--text-secondary)]">
-            Two-pane local OCR reading workspace. User corrections never overwrite raw OCR.
+            Verify recognized text side-by-side. Corrections are searchable and preserve raw OCR.
           </p>
         </div>
 
@@ -204,7 +256,7 @@ export function ExtractedTextPage({
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
-                className={`px-3 py-1.5 font-medium capitalize ${
+                className={`px-3 py-1.5 font-medium capitalize transition ${
                   filter === f
                     ? "bg-[var(--selected-bg)] text-[var(--primary)]"
                     : "bg-[var(--canvas)] text-[var(--text-secondary)] hover:bg-[var(--surface)]"
@@ -219,7 +271,7 @@ export function ExtractedTextPage({
 
       {/* Live batch OCR progress banner */}
       {isBatchActive && (
-        <div className="shrink-0 border-b border-[var(--primary)]/25 bg-[var(--selected-bg)] px-6 py-3">
+        <div className="shrink-0 border-b border-[var(--primary)]/25 bg-[var(--selected-bg)] px-6 py-2.5">
           <div className="mb-1.5 flex items-center justify-between gap-4 text-xs">
             <div className="flex min-w-0 items-center gap-2">
               <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--primary)]" />
@@ -238,7 +290,7 @@ export function ExtractedTextPage({
               {ocrProgress.succeeded} ok · {ocrProgress.failed} failed
             </div>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
             <div
               className={`h-full rounded-full bg-[var(--primary)] transition-all duration-200 ${
                 ocrProgress.total === 0 ? "w-1/3 animate-pulse" : ""
@@ -249,105 +301,126 @@ export function ExtractedTextPage({
         </div>
       )}
 
-      {/* Finished / cancelled summary banner */}
       {showFinishedSummary && (
-        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-2 text-xs text-[var(--text-secondary)]">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
-            <span className="tabular font-medium text-[var(--text-primary)]">
-              {ocrProgress.cancelled ? "OCR stopped" : "OCR complete"}: {ocrProgress.processed} /{" "}
-              {ocrProgress.total}
-            </span>
-            <span className="tabular">
-              ({ocrProgress.succeeded} ok, {ocrProgress.failed} failed)
-            </span>
-          </div>
+        <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-1.5 text-xs text-[var(--text-secondary)]">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
+          <span className="tabular font-medium text-[var(--text-primary)]">
+            {ocrProgress.cancelled ? "OCR stopped" : "OCR complete"}: {ocrProgress.processed} /{" "}
+            {ocrProgress.total}
+          </span>
+          <span className="tabular">
+            ({ocrProgress.succeeded} ok, {ocrProgress.failed} failed)
+          </span>
         </div>
       )}
 
+      {/* Main split workspace */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left list */}
-        <div className="w-80 shrink-0 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--surface)]/50">
-          {loading ? (
-            <div className="p-4 text-xs text-[var(--text-secondary)]">Loading…</div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center p-8 text-center text-xs text-[var(--text-secondary)]">
-              <FileText className="mb-2 h-7 w-7 text-[var(--text-muted)]" />
-              No screenshots match this filter.
+        <div className="flex w-[300px] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--surface)]/40">
+          <div className="shrink-0 border-b border-[var(--border-subtle)] p-2.5">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <input
+                type="search"
+                value={listQuery}
+                onChange={(e) => setListQuery(e.target.value)}
+                placeholder={`Filter ${items.length} items…`}
+                className="h-7.5 w-full rounded-md border border-[var(--border)] bg-[var(--canvas)] pl-8 pr-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              />
             </div>
-          ) : (
-            items.map((item) => {
-              const excerpt = item.correctedText || item.rawText;
-              const isSelected = item.screenshotId === selectedId;
-              const statusDot =
-                item.status === "completed"
-                  ? "bg-[var(--success)]"
-                  : item.status === "failed"
-                    ? "bg-[var(--danger)]"
-                    : "bg-[var(--border)]";
-              return (
-                <button
-                  key={item.screenshotId}
-                  type="button"
-                  onClick={() => setSelectedId(item.screenshotId)}
-                  className={`flex w-full items-start gap-2.5 border-b border-[var(--border-subtle)] p-3 text-left transition ${
-                    isSelected ? "bg-[var(--selected-bg)]" : "hover:bg-[var(--surface-hover)]"
-                  }`}
-                >
-                  <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-[var(--surface)]">
-                    <ScreenshotImage id={item.screenshotId} alt={item.displayName} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDot}`} />
-                      <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                        {item.displayName}
-                      </span>
+          </div>
+
+          <div className="flex-1 overflow-y-auto">
+            {loading ? (
+              <div className="p-4 text-xs text-[var(--text-secondary)]">Loading…</div>
+            ) : filteredItems.length === 0 ? (
+              <div className="flex flex-col items-center p-8 text-center text-xs text-[var(--text-secondary)]">
+                <FileText className="mb-2 h-7 w-7 text-[var(--text-muted)]" />
+                No screenshots match this filter.
+              </div>
+            ) : (
+              filteredItems.map((item) => {
+                const excerpt = (item.correctedText || item.rawText).replace(/\s+/g, " ").trim();
+                const isSelected = item.screenshotId === selectedId;
+                const statusDot =
+                  item.status === "completed"
+                    ? "bg-[var(--success)]"
+                    : item.status === "failed"
+                      ? "bg-[var(--danger)]"
+                      : "bg-[var(--border)]";
+                return (
+                  <button
+                    key={item.screenshotId}
+                    type="button"
+                    onClick={() => setSelectedId(item.screenshotId)}
+                    className={`flex w-full items-start gap-2.5 border-b border-[var(--border-subtle)] border-l-2 p-2.5 text-left transition ${
+                      isSelected
+                        ? "border-l-[var(--primary)] bg-[var(--selected-bg)]"
+                        : "border-l-transparent hover:bg-[var(--surface-hover)]"
+                    }`}
+                  >
+                    <div className="h-11 w-16 shrink-0 overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--surface)]">
+                      <ScreenshotImage id={item.screenshotId} alt={item.displayName} />
                     </div>
-                    <div className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
-                      {excerpt || (item.status === "no_text" ? "No readable text" : `Status: ${item.status}`)}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDot}`} />
+                        <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                          {item.displayName}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-secondary)]">
+                        {excerpt ||
+                          (item.status === "no_text" ? "No readable text" : "Pending OCR")}
+                      </div>
                     </div>
-                  </div>
-                </button>
-              );
-            })
-          )}
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
 
-        {/* Right reading pane */}
-        <div className="flex-1 overflow-y-auto p-6">
+        {/* Right full-height reading workspace */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-5">
           {!active ? (
             <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">
               Select a screenshot to inspect or correct its text.
             </div>
           ) : (
-            <div className="space-y-5">
-              <div className="flex items-start justify-between gap-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-4">
+              {/* Item header bar */}
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)]/60 px-4 py-2.5">
                 <div className="min-w-0">
-                  <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
-                    {active.displayName}
-                  </h2>
-                  <p className="tabular text-xs text-[var(--text-muted)]">
-                    {formatDateTime(active.importedAt)} · Status:{" "}
-                    <span className="font-medium text-[var(--text-secondary)]">{active.status}</span>
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                      {active.displayName}
+                    </h2>
+                    <StatusBadge status={active.status} />
+                  </div>
+                  <p className="tabular mt-0.5 text-[11px] text-[var(--text-muted)]">
+                    {formatDateTime(active.importedAt)}
+                    {wordCount > 0 ? ` · ${wordCount} words` : ""}
                   </p>
                 </div>
+
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
                     disabled={runningSingle}
                     onClick={() => void handleRetryOcr()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${runningSingle ? "animate-spin" : ""}`} />
-                    {runningSingle ? "Running OCR…" : "Run OCR"}
+                    {runningSingle ? "Running…" : "Run OCR"}
                   </button>
                   {(active.correctedText || active.rawText) && (
                     <>
                       <button
                         type="button"
                         onClick={() => void handleCopy(active.correctedText || active.rawText)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                       >
                         <Copy className="h-3.5 w-3.5" /> Copy
                       </button>
@@ -364,7 +437,7 @@ export function ExtractedTextPage({
               </div>
 
               {runningSingle && (
-                <div className="overflow-hidden rounded-lg border border-[var(--primary)]/30 bg-[var(--selected-bg)] p-3 text-xs">
+                <div className="shrink-0 overflow-hidden rounded-lg border border-[var(--primary)]/30 bg-[var(--selected-bg)] px-4 py-2.5 text-xs">
                   <div className="mb-1.5 flex items-center gap-2 font-medium text-[var(--primary)]">
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                     Extracting text from {active.displayName}…
@@ -375,18 +448,19 @@ export function ExtractedTextPage({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                {/* Image preview */}
-                <div className="flex flex-col">
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+              {/* Full-height 2-column content area */}
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[1.25fr_1fr]">
+                {/* Left: tall screenshot preview */}
+                <div className="flex min-h-[280px] flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
+                  <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--canvas)]/80 px-3.5 py-2">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
                       Screenshot preview
-                    </h3>
+                    </span>
                     {onOpenPreview && (
                       <button
                         type="button"
                         onClick={() => onOpenPreview(active.screenshotId)}
-                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[var(--primary)] hover:bg-[var(--selected-bg)]"
+                        className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[var(--primary)] hover:bg-[var(--selected-bg)]"
                       >
                         <Maximize2 className="h-3 w-3" /> Full screen
                       </button>
@@ -396,24 +470,31 @@ export function ExtractedTextPage({
                     type="button"
                     onClick={() => onOpenPreview?.(active.screenshotId)}
                     title="Click to open full screen preview"
-                    className="flex h-[360px] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 transition hover:border-[var(--primary)]"
+                    className="flex min-h-0 flex-1 cursor-zoom-in items-center justify-center overflow-hidden p-4 transition hover:bg-[var(--surface-hover)]/40"
                   >
                     <ScreenshotImage
                       id={active.screenshotId}
                       alt={active.displayName}
                       variant="original"
-                      className="max-h-full max-w-full rounded object-contain"
+                      className="max-h-full max-w-full rounded shadow-[var(--shadow-sm)] object-contain"
                     />
                   </button>
                 </div>
 
-                {/* Text & correction */}
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                      Raw recognition
-                    </h3>
-                    <pre className="max-h-[160px] min-h-[96px] overflow-y-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3.5 font-sans text-sm text-[var(--text-primary)]">
+                {/* Right: stacked Raw OCR + Correction filling full height */}
+                <div className="flex min-h-0 flex-col gap-4">
+                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--canvas)]">
+                    <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface)]/60 px-3.5 py-2">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        Raw recognition
+                      </span>
+                      {active.rawText && (
+                        <span className="tabular text-[11px] text-[var(--text-muted)]">
+                          {active.rawText.length} chars
+                        </span>
+                      )}
+                    </div>
+                    <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap p-3.5 font-sans text-[13px] leading-relaxed text-[var(--text-primary)]">
                       {active.rawText ||
                         (active.status === "no_text"
                           ? "OCR completed — no readable text detected in this screenshot."
@@ -421,29 +502,30 @@ export function ExtractedTextPage({
                     </pre>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="text-page-correction"
-                      className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
-                    >
-                      My correction (searchable)
-                    </label>
+                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--canvas)]">
+                    <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface)]/60 px-3.5 py-2">
+                      <label
+                        htmlFor="text-page-correction"
+                        className="text-xs font-semibold text-[var(--text-secondary)]"
+                      >
+                        My correction (searchable)
+                      </label>
+                      <button
+                        type="button"
+                        disabled={saving || !hasCorrectionChanges}
+                        onClick={() => void handleSave()}
+                        className="rounded bg-[var(--primary)] px-2.5 py-1 text-[11px] font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)] disabled:opacity-40"
+                      >
+                        {saving ? "Saving…" : "Save correction"}
+                      </button>
+                    </div>
                     <textarea
                       id="text-page-correction"
-                      rows={6}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
-                      placeholder="Enter corrected or transcribed text..."
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-3 text-sm text-[var(--text-primary)]"
+                      placeholder="Edit or transcribe text here — raw OCR is always preserved…"
+                      className="min-h-0 flex-1 resize-none border-0 bg-transparent p-3.5 text-[13px] leading-relaxed text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                     />
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => void handleSave()}
-                      className="mt-2 rounded-md bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)] disabled:opacity-60"
-                    >
-                      {saving ? "Saving..." : "Save correction"}
-                    </button>
                   </div>
                 </div>
               </div>
