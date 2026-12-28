@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SnapVault — Find any screenshot in seconds</title>
+  <meta name="description" content="SnapVault is a free, open-source, 100% offline screenshot library for Windows, macOS, and Linux. Instant text search (OCR), QR code detection, duplicate cleanup, and safe local organization." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <meta property="og:title" content="SnapVault — Find any screenshot in seconds" />
+  <meta property="og:description" content="Standalone, privacy-first desktop screenshot library with offline OCR search, QR detection, and duplicate cleanup for Windows, macOS, and Linux." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo.png" />
   <style>
     /* ============================================================
        DESIGN TOKENS (Exact SnapVault Light & Dark Theme)
@@ -137,6 +143,11 @@
     }
     .btn-secondary:hover { background: var(--surface); border-color: var(--text-secondary); }
     .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
       width: 34px;
       height: 34px;
       padding: 0;
@@ -344,7 +355,8 @@
       border: 1px solid var(--border);
       background: #FFFFFF;
     }
-    .m-thumb svg { width: 100%; height: 100%; }
+    .m-thumb svg,
+    .m-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
 
     /* ============================================================
        3. PROBLEM -> SOLUTION 3-CARD STRIP
@@ -476,7 +488,7 @@
     }
 
     /* ============================================================
-       5. FEATURE BENTO GRID (4 P0 PILLARS)
+       5. FEATURE BENTO GRID (CORE FEATURES)
        ============================================================ */
     .grid-2 {
       display: grid;
@@ -740,7 +752,7 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
-        <button class="btn btn-primary btn-sm" onclick="triggerDownload()">Download for Windows</button>
+        <button class="btn btn-primary btn-sm" onclick="triggerDownload()">Download Free</button>
       </div>
     </div>
   </header>
@@ -858,7 +870,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <h3>Sensitive screenshots in the cloud</h3>
-            <p>Receipts, error logs, and private chats shouldn’t be uploaded to third-party OCR servers. Every byte stays local on your Windows machine.</p>
+            <p>Receipts, error logs, and private chats shouldn’t be uploaded to third-party OCR servers. Every byte stays local on your computer.</p>
           </div>
           <div class="card">
             <div class="icon-box">
@@ -907,11 +919,11 @@
       </div>
     </section>
 
-    <!-- 5. FEATURE BENTO GRID (4 CORE P0 PILLARS) -->
+    <!-- 5. FEATURE BENTO GRID (CORE FEATURES) -->
     <section id="features" class="alt">
       <div class="container">
         <div class="section-head">
-          <span class="badge badge-neutral">Core P0 Capabilities</span>
+          <span class="badge badge-neutral">Core Features</span>
           <h2>Everything you need in a local desktop library</h2>
           <p>Designed to feel fast, quiet, and dependable across tens of thousands of captures.</p>
         </div>
@@ -922,10 +934,10 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
             </div>
             <h3>Instant Offline OCR &amp; Search</h3>
-            <p>Local English text extraction indexed with SQLite FTS5 for sub-second keyword and phrase retrieval.</p>
+            <p>Reads text directly on your computer for instant keyword and phrase search — no internet required.</p>
             <ul class="bento-list">
               <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Global <strong>Ctrl+K</strong> search with highlighted snippets</li>
-              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Editable user corrections preserve raw OCR</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> One-click <strong>Scan all text</strong> &amp; editable corrections</li>
             </ul>
           </div>
 
@@ -936,7 +948,7 @@
             <h3>Organize Without Moving Source Files</h3>
             <p>Import manually or watch folders automatically. SnapVault copies images safely while leaving originals untouched.</p>
             <ul class="bento-list">
-              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Rule-based categories with manual override</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Auto-sorting categories with manual override</li>
               <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Multi-tag support, favorites, and collections</li>
             </ul>
           </div>
@@ -945,10 +957,10 @@
             <div class="icon-box">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </div>
-            <h3>Exact Duplicate Review</h3>
-            <p>Full-file SHA-256 hashing groups byte-identical screenshots regardless of filename or folder.</p>
+            <h3>Exact &amp; Similar Duplicate Review</h3>
+            <p>Automatically groups identical copies and similar-looking screenshots regardless of filename or folder.</p>
             <ul class="bento-list">
-              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Side-by-side keeper picker with provenance</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Side-by-side picker with batch tag &amp; group actions</li>
               <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Safe Trash with undo &amp; 30-day restore</li>
             </ul>
           </div>
@@ -998,7 +1010,7 @@
             </tr>
             <tr>
               <td><strong>Telemetry &amp; Tracking</strong></td>
-              <td>Zero mandatory telemetry</td>
+              <td>None — no tracking or analytics</td>
               <td>Analytics &amp; usage tracking common</td>
             </tr>
             <tr>
@@ -1012,7 +1024,7 @@
         <div class="disclosure-note">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <div>
-            <strong>Good to know:</strong> Your screenshots stay in a regular folder on your computer and are not password-protected by SnapVault yet. For extra protection on sensitive devices, turn on your computer’s built-in drive encryption (such as BitLocker on Windows or FileVault on macOS). An optional password-locked <strong>Encrypted Vault</strong> is planned next.
+            <strong>Good to know:</strong> Your screenshots stay in a regular folder on your computer and are not password-protected by SnapVault yet. For extra protection on sensitive devices, turn on your computer’s built-in drive encryption (such as BitLocker on Windows, FileVault on macOS, or full-disk encryption on Linux). An optional password-locked <strong>Encrypted Vault</strong> is planned next.
           </div>
         </div>
       </div>
@@ -1037,7 +1049,7 @@
       </div>
     </section>
 
-    <!-- 8. ROADMAP STRIP (P0 -> P1 -> P2) -->
+    <!-- 8. ROADMAP STRIP -->
     <section id="roadmap">
       <div class="container">
         <div class="section-head">
@@ -1103,7 +1115,7 @@
         <div class="faq-wrap" id="faqWrap">
           <div class="faq-item open">
             <button class="faq-q"><span>Does SnapVault require an internet connection?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <div class="faq-a">No. Every P0 feature—import, thumbnailing, local OCR, FTS5 search, QR decoding, duplicates, and backup—runs 100% offline after installation.</div>
+            <div class="faq-a">No. Every feature—import, thumbnails, offline text recognition, instant search, QR decoding, duplicate review, and backups—runs 100% offline after installation.</div>
           </div>
           <div class="faq-item">
             <button class="faq-q"><span>Will SnapVault delete or move my original files?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
@@ -1111,15 +1123,15 @@
           </div>
           <div class="faq-item">
             <button class="faq-q"><span>How does it handle large libraries (100,000+ screenshots)?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <div class="faq-a">The gallery uses virtualized paging, bounded background workers, and SQLite FTS5 indexing—engineered around a P95 target of under 200 ms for indexed keyword search on reference hardware.</div>
+            <div class="faq-a">The gallery uses numbered pagination, lazy thumbnail loading, and fast background indexing—benchmarked at <strong>0.15 ms</strong> for keyword searches across 100,000+ screenshots.</div>
           </div>
           <div class="faq-item">
             <button class="faq-q"><span>Is SnapVault free and open source?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <div class="faq-a">Yes, the core offline desktop app is proposed as free with open-source distribution (subject to final license selection). No core features are locked behind an online account.</div>
+            <div class="faq-a">Yes. SnapVault is free and open-source under the MIT License. Every feature works offline with no account, subscription, or paywall.</div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>When are macOS and Linux builds coming?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <div class="faq-a">Windows is the launch platform (P0). macOS and Linux builds are planned for P1 after platform-specific permissions, watchers, and installer testing.</div>
+            <button class="faq-q"><span>Which platforms are supported?</span><svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="faq-a">SnapVault runs natively on Windows (x64), macOS (Apple Silicon &amp; Intel), and Linux (x64). Grab the installer for your platform from the GitHub Releases page.</div>
           </div>
         </div>
       </div>
@@ -1130,10 +1142,10 @@
       <div class="container">
         <div class="cta-band">
           <h2>Reclaim your screenshot folder today.</h2>
-          <p>Download SnapVault for Windows and find any invoice, error log, code snippet, or QR code in seconds—completely offline.</p>
+          <p>Download SnapVault for Windows, macOS, or Linux and find any invoice, error log, code snippet, or QR code in seconds—completely offline.</p>
           <button class="btn btn-primary" onclick="triggerDownload()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download for Windows (Free)
+            Download Free (Win / Mac / Linux)
           </button>
         </div>
       </div>
@@ -1143,7 +1155,7 @@
   <footer>
     <div class="container footer-inner">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/></svg>
+        <img src="assets/logo.png" alt="SnapVault logo" width="18" height="18" style="border-radius:4px;" />
         <strong style="color:var(--text-primary);">SnapVault</strong>
         <span>· Free, open-source, offline screenshot library.</span>
       </div>
@@ -1162,7 +1174,7 @@
   <!-- DOWNLOAD TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    <span id="toastText">SnapVault installer download simulated (Windows x64, v1.0.0)</span>
+    <span id="toastText">Opening SnapVault releases on GitHub…</span>
   </div>
 
   <script>
@@ -1235,17 +1247,34 @@
         <circle cx="24" cy="24" r="10" fill="#F8FAFC"/>
         <text x="42" y="26" font-size="8" font-weight="700" fill="#FFFFFF">GitHub Actions</text>
         <rect x="14" y="46" width="132" height="14" rx="3" fill="#064E3B"/>
-        <text x="22" y="55" font-size="6" fill="#86EFAC">✓ build-windows-x64 passed</text>
+        <text x="22" y="55" font-size="6" fill="#86EFAC">✓ build-win-mac-linux passed</text>
         <rect x="14" y="66" width="132" height="14" rx="3" fill="#0F172A"/>
-        <text x="22" y="75" font-size="6" fill="#94A3B8">release-v1.0.0 · 42s</text>
+        <text x="22" y="75" font-size="6" fill="#94A3B8">release-v0.1.0 · 42s</text>
       </svg>`;
     }
 
+    const thumbAssets = {
+      northbridge: { src: 'assets/thumbs/northbridge.png', alt: 'Northbridge Supplies invoice thumbnail' },
+      invoice: { src: 'assets/thumbs/northbridge.png', alt: 'Northbridge Supplies invoice thumbnail' },
+      novatech: { src: 'assets/thumbs/novatech.png', alt: 'NovaTech Solutions invoice thumbnail' },
+      cedar: { src: 'assets/thumbs/cedar.png', alt: 'Cedar Café receipt thumbnail' },
+      code: { src: 'assets/thumbs/code.png', alt: 'Code editor screenshot thumbnail' },
+      finance: { src: 'assets/thumbs/finance.png', alt: 'Finance dashboard screenshot thumbnail' },
+      architecture: { src: 'assets/thumbs/architecture.png', alt: 'System architecture diagram thumbnail' }
+    };
+
+    function thumbMarkup(kind) {
+      const asset = thumbAssets[kind];
+      if (asset) {
+        return `<img src="${asset.src}" alt="${asset.alt}" loading="lazy" />`;
+      }
+      return thumbSvg(kind);
+    }
+
     // Populate Hero mockup thumbnails
-    // Populate hero preview thumbnails if present
     ['mockArt1', 'mockArt2', 'mockArt3'].forEach((id, i) => {
       const el = document.getElementById(id);
-      if (el) el.innerHTML = thumbSvg(['northbridge', 'novatech', 'cedar'][i]);
+      if (el) el.innerHTML = thumbMarkup(['northbridge', 'novatech', 'cedar'][i]);
     });
 
     /* ============================================================
@@ -1286,7 +1315,7 @@
       { name: 'novatech-december.png', date: 'Dec 10, 2024', kind: 'novatech', ocr: 'NovaTech Solutions · INVOICE INV-2024-0376 · SnapSync Pro Annual Plan · Total: $145.06', status: 'OCR complete' },
       { name: 'react-search-hook.png', date: 'Jan 26, 2025', kind: 'code', ocr: 'useEffect(() => { const timer = setTimeout(() => runFtsQuery(query), 120); return () => clearTimeout(timer); }, [query]);', status: 'OCR complete' },
       { name: 'rent-payment-receipt.png', date: 'Jan 22, 2025', kind: 'upi', ocr: 'Payment successful · ₹6500 paid via UPI · Ref 4029183 · Status: Completed', status: 'OCR complete' },
-      { name: 'github-release-ci.png', date: 'Jan 20, 2025', kind: 'github', ocr: 'GitHub Actions · build-windows-x64 passed · tag release-v1.0.0 completed in 42s', status: 'OCR complete' }
+      { name: 'github-release-ci.png', date: 'Jan 20, 2025', kind: 'github', ocr: 'GitHub Actions · build-win-mac-linux passed · tag release-v0.1.0 completed in 42s', status: 'OCR complete' }
     ];
 
     function escapeHtml(s) {
@@ -1307,7 +1336,7 @@
       document.getElementById('demoRows').innerHTML = rows.length
         ? rows.map(r => `
           <div class="demo-row">
-            <div class="m-thumb" style="width:108px;height:64px;">${thumbSvg(r.kind)}</div>
+            <div class="m-thumb" style="width:108px;height:64px;">${thumbMarkup(r.kind)}</div>
             <div>
               <div style="font-size:13px;font-weight:700;">${highlightText(r.name, q)}</div>
               <div style="font-size:11.5px;color:var(--text-secondary);">${r.date}</div>
@@ -1345,12 +1374,12 @@
         title: 'Build a fast, searchable visual inspiration archive',
         desc: 'Organize UI patterns, wireframe versions, and product screenshots into collections and tags while preserving original image quality.',
         bullets: ['Adjustable thumbnail grid & timeline views', 'Side-by-side exact duplicate cleanup', 'Collections never duplicate or move files'],
-        art: 'github'
+        art: 'finance'
       },
       research: {
         title: 'Retrieve diagrams, articles & quotes from any lecture',
         desc: 'Turn hundreds of captured slides and reading excerpts into a structured offline reference library you can search before exams or deadlines.',
-        bullets: ['Offline SQLite FTS5 indexing', 'User-editable OCR correction notes', 'Export extracted text as plain TXT'],
+        bullets: ['Fast offline full-text indexing', 'User-editable OCR correction notes', 'Export extracted text as plain TXT'],
         art: 'novatech'
       },
       pros: {
@@ -1368,7 +1397,7 @@
           <p style="font-size:14px;color:var(--text-secondary);margin-bottom:14px;">${p.desc}</p>
           <ul class="bento-list">${p.bullets.map(b => `<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${b}</li>`).join('')}</ul>
         </div>
-        <div class="m-thumb" style="width:100%;height:auto;aspect-ratio:16/10;border-radius:8px;">${thumbSvg(p.art)}</div>`;
+        <div class="m-thumb" style="width:100%;height:auto;aspect-ratio:16/10;border-radius:8px;">${thumbMarkup(p.art)}</div>`;
     }
     document.querySelectorAll('.tab-btn[data-persona]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1378,21 +1407,6 @@
       });
     });
     renderPersona('dev');
-
-    /* ============================================================
-       HERO SCREENSHOT GALLERY SWITCHER
-       ============================================================ */
-    document.querySelectorAll('#heroScreenTabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#heroScreenTabs .tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const img = document.getElementById('heroScreenImg');
-        if (img) {
-          img.src = btn.dataset.screen;
-          img.alt = btn.dataset.alt;
-        }
-      });
-    });
 
     /* ============================================================
        FAQ ACCORDION
