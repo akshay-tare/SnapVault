@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Calendar, Grid3X3, List, RotateCcw, Star, Trash2, Upload, X } from "lucide-react";
 import {
   clearFilters,
@@ -70,11 +70,76 @@ export function LibraryPage({
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [groupByDay, setGroupByDay] = useState(false);
   const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
+  const anchorIdRef = useRef<string | null>(null);
 
   const hasFilters = Boolean(activeCategoryId || activeTagId || activeFormat);
 
+  // Platform-native Ctrl+A (Windows/Linux) / Cmd+A (macOS) select all visible
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
+      const modPressed = isMac ? e.metaKey : e.ctrlKey;
+      if (modPressed && e.key.toLowerCase() === "a" && items.length > 0) {
+        e.preventDefault();
+        setCheckedIds(new Set(items.map((i) => i.id)));
+      } else if (e.key === "Escape" && checkedIds.size > 0) {
+        setCheckedIds(new Set());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [items, checkedIds.size]);
+
+  const handleItemClick = (e: React.MouseEvent, itemId: string) => {
+    const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
+    const toggleMod = isMac ? e.metaKey : e.ctrlKey;
+
+    if (e.shiftKey && anchorIdRef.current) {
+      const ids = items.map((i) => i.id);
+      const a = ids.indexOf(anchorIdRef.current);
+      const b = ids.indexOf(itemId);
+      if (a !== -1 && b !== -1) {
+        const [start, end] = a < b ? [a, b] : [b, a];
+        const range = ids.slice(start, end + 1);
+        setCheckedIds((prev) => {
+          const next = new Set(prev);
+          for (const rid of range) next.add(rid);
+          return next;
+        });
+        dispatch(setSelectedId(itemId));
+        return;
+      }
+    }
+
+    if (toggleMod) {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(itemId)) next.delete(itemId);
+        else next.add(itemId);
+        return next;
+      });
+      anchorIdRef.current = itemId;
+      dispatch(setSelectedId(itemId));
+      return;
+    }
+
+    anchorIdRef.current = itemId;
+    setCheckedIds(new Set());
+    dispatch(setSelectedId(itemId));
+  };
+
   const toggleChecked = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
+    anchorIdRef.current = id;
     setCheckedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -384,13 +449,13 @@ export function LibraryPage({
                     }}
                   >
                     {groupItems.map((item) => {
-                      const selected = item.id === selectedId;
-                      return (
-                        <div
-                          key={item.id}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => dispatch(setSelectedId(item.id))}
+                        const selected = item.id === selectedId || checkedIds.has(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => handleItemClick(e, item.id)}
                           onDoubleClick={() => onOpenPreview(item.id)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") onOpenPreview(item.id);
@@ -460,13 +525,13 @@ export function LibraryPage({
               }}
             >
               {items.map((item) => {
-                const selected = item.id === selectedId;
+                const selected = item.id === selectedId || checkedIds.has(item.id);
                 return (
                   <div
                     key={item.id}
                     role="button"
                     tabIndex={0}
-                    onClick={() => dispatch(setSelectedId(item.id))}
+                    onClick={(e) => handleItemClick(e, item.id)}
                     onDoubleClick={() => onOpenPreview(item.id)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") onOpenPreview(item.id);
@@ -538,11 +603,11 @@ export function LibraryPage({
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--canvas)]">
                 {items.map((item) => {
-                  const selected = item.id === selectedId;
+                  const selected = item.id === selectedId || checkedIds.has(item.id);
                   return (
                     <tr
                       key={item.id}
-                      onClick={() => dispatch(setSelectedId(item.id))}
+                      onClick={(e) => handleItemClick(e, item.id)}
                       onDoubleClick={() => onOpenPreview(item.id)}
                       className={`cursor-pointer ${
                         selected ? "bg-[var(--selected-bg)]" : "hover:bg-[var(--surface)]"

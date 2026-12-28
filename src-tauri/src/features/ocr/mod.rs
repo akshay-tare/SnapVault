@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use rusqlite::{params, Connection};
@@ -7,13 +7,39 @@ use crate::contracts::{AppError, AppResult};
 use crate::features::search::sync_screenshot_index;
 use crate::infrastructure::database::now_unix_ms;
 
-/// Returns true if a local `tesseract` binary is available on PATH.
-pub fn is_tesseract_available() -> bool {
-    Command::new("tesseract")
+/// Resolves a bundled Tesseract executable next to the app binary if present,
+/// otherwise falls back to `tesseract` on the system PATH.
+pub fn resolve_tesseract_command() -> Option<PathBuf> {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let candidates = [
+                dir.join("resources").join("ocr").join("tesseract.exe"),
+                dir.join("resources").join("ocr").join("tesseract"),
+                dir.join("ocr").join("tesseract.exe"),
+            ];
+            for candidate in candidates {
+                if candidate.is_file() {
+                    return Some(candidate);
+                }
+            }
+        }
+    }
+
+    if Command::new("tesseract")
         .arg("--version")
         .output()
         .map(|o| o.status.success())
         .unwrap_or(false)
+    {
+        return Some(PathBuf::from("tesseract"));
+    }
+
+    None
+}
+
+/// Returns true if a bundled or PATH `tesseract` binary is available locally.
+pub fn is_tesseract_available() -> bool {
+    resolve_tesseract_command().is_some()
 }
 
 /// Runs local offline Tesseract OCR on an image file and stores the result.
@@ -24,7 +50,7 @@ pub fn run_local_ocr(
     image_path: &Path,
     language: &str,
 ) -> AppResult<String> {
-    if !is_tesseract_available() {
+    let Some(tesseract_bin) = resolve_tesseract_command() else {
         conn.execute(
             "INSERT INTO ocr_results (screenshot_id, language, status, completed_at, error_code)
              VALUES (?1, ?2, 'unavailable', ?3, 'OCR_ENGINE_UNAVAILABLE')
@@ -36,12 +62,12 @@ pub fn run_local_ocr(
         )?;
         return Err(AppError::new(
             crate::contracts::ErrorCode::OcrEngineUnavailable,
-            "Tesseract OCR is not installed on this system.",
+            "Tesseract OCR is not installed or bundled.",
             false,
         ));
-    }
+    };
 
-    let output = Command::new("tesseract")
+    let output = Command::new(tesseract_bin)
         .arg(image_path)
         .arg("stdout")
         .arg("-l")
