@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, RefreshCw, Trash2 } from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient } from "@/shared/ipc/client";
 import type { DuplicateGroupDto, ScreenshotSummary } from "@/shared/ipc/types";
@@ -117,8 +117,33 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
 
       <div className="flex-1 space-y-4 overflow-y-auto p-6">
         {loading ? (
-          <div className="text-sm text-[var(--text-secondary)]">
-            {mode === "exact" ? "Checking exact duplicates…" : "Computing perceptual hashes…"}
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[var(--primary)]/25 bg-[var(--selected-bg)] p-5">
+              <div className="mb-2 flex items-center gap-2.5 text-sm font-semibold text-[var(--text-primary)]">
+                <RefreshCw className="h-4 w-4 animate-spin text-[var(--primary)]" />
+                <span>
+                  {mode === "exact"
+                    ? "Scanning for exact duplicates…"
+                    : "Computing perceptual hashes…"}
+                </span>
+              </div>
+              <p className="mb-3 text-xs text-[var(--text-secondary)]">
+                {mode === "exact"
+                  ? "Comparing SHA-256 byte identities across your managed library."
+                  : "Analyzing visual fingerprints (64-bit dHash) to group similar screenshots."}
+              </p>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
+                <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--primary)]" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-40 animate-pulse rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)]"
+                />
+              ))}
+            </div>
           </div>
         ) : activeGroups.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] py-16 text-center">
