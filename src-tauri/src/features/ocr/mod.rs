@@ -58,6 +58,20 @@ pub fn is_tesseract_available() -> bool {
     resolve_tesseract_command().is_some()
 }
 
+/// Helper that builds a `Command` for Tesseract, automatically passing
+/// `--tessdata-dir <dir>/tessdata` when running a bundled executable.
+pub fn build_tesseract_command(tesseract_bin: &Path, image_path: &Path, language: &str) -> Command {
+    let mut cmd = Command::new(tesseract_bin);
+    if let Some(parent) = tesseract_bin.parent() {
+        let bundled_tessdata = parent.join("tessdata");
+        if bundled_tessdata.is_dir() {
+            cmd.arg("--tessdata-dir").arg(bundled_tessdata);
+        }
+    }
+    cmd.arg(image_path).arg("stdout").arg("-l").arg(language);
+    cmd
+}
+
 /// Runs local offline Tesseract OCR on an image file and stores the result.
 /// Never sends image bytes over the network.
 pub fn run_local_ocr(
@@ -83,12 +97,7 @@ pub fn run_local_ocr(
         ));
     };
 
-    let output = Command::new(tesseract_bin)
-        .arg(image_path)
-        .arg("stdout")
-        .arg("-l")
-        .arg(language)
-        .output();
+    let output = build_tesseract_command(&tesseract_bin, image_path, language).output();
 
     let now = now_unix_ms();
     match output {

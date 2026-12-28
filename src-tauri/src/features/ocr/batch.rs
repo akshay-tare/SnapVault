@@ -5,7 +5,6 @@
 //! Controlled by atomic flags (`BATCH_RUNNING`, `BATCH_CANCEL`) for safe cancellation.
 
 use std::path::PathBuf;
-use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use rusqlite::params;
@@ -155,12 +154,9 @@ pub fn start_batch_ocr(app: AppHandle, state: &AppState) -> AppResult<usize> {
             );
 
             // Run Tesseract completely OUTSIDE the SQLite lock so UI never freezes
-            let output = Command::new(&tesseract_bin)
-                .arg(&blob_path)
-                .arg("stdout")
-                .arg("-l")
-                .arg("eng")
-                .output();
+            let output =
+                crate::features::ocr::build_tesseract_command(&tesseract_bin, &blob_path, "eng")
+                    .output();
 
             let now = now_unix_ms();
             let result_ok = match &output {

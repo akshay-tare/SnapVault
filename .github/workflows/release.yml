@@ -69,6 +69,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Install and stage bundled Tesseract OCR (Windows)
+        if: matrix.platform == 'windows-latest'
+        run: |
+          winget install --id UB-Mannheim.TesseractOCR -e --accept-package-agreements --accept-source-agreements
+          powershell -ExecutionPolicy Bypass -File scripts/prepare-ocr-windows.ps1
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

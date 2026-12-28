@@ -29,3 +29,7 @@ Thumbs.db
 
 # Private reference documents (pushed separately to SnapVaultDocs)
 References/
+
+# Bundled OCR binaries (staged by scripts/prepare-ocr-windows.ps1 before release builds)
+src-tauri/resources/ocr/*
+!src-tauri/resources/ocr/README.md
