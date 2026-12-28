@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — SnapVault</title>
+  <meta name="description" content="SnapVault Privacy Policy: learn how our free, open-source, 100% offline desktop screenshot library handles your data locally with zero cloud uploads or telemetry." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <meta property="og:title" content="Privacy Policy — SnapVault" />
+  <meta property="og:description" content="Zero cloud uploads, zero accounts, zero tracking. Everything in SnapVault stays on your computer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo.png" />
+  <style>
+    :root, [data-theme="light"] {
+      --canvas: #FFFFFF;
+      --surface: #F5F7FA;
+      --surface-raised: #FFFFFF;
+      --text-primary: #162338;
+      --text-secondary: #475569;
+      --border: #D8DFE8;
+      --primary: #345CF4;
+      --primary-hover: #2549D9;
+      --primary-fg: #FFFFFF;
+      --selected-bg: #E8EDFF;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --warning: #92400E;
+      --warning-bg: #FEF3C7;
+      --shadow-sm: 0 1px 2px rgba(22, 35, 56, 0.05);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+    }
+    [data-theme="dark"] {
+      --canvas: #0F172A;
+      --surface: #1E293B;
+      --surface-raised: #162033;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --border: #334155;
+      --primary: #5B7CFA;
+      --primary-hover: #708DFB;
+      --primary-fg: #FFFFFF;
+      --selected-bg: #1E2A54;
+      --success: #86EFAC;
+      --success-bg: #14532D;
+      --warning: #FDE68A;
+      --warning-bg: #78350F;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --nav-bg: rgba(15, 23, 42, 0.9);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--canvas);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+    .brand:hover { text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 500; color: var(--text-secondary); }
+    .nav-links a { color: var(--text-secondary); }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 34px; padding: 0 13px; border-radius: 6px; font-size: 13px; font-weight: 600;
+      background: var(--primary); color: var(--primary-fg); border: 1px solid var(--primary);
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-hover); text-decoration: none; }
+    .btn-icon {
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0;
+      width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-raised); color: var(--text-secondary);
+    }
+    .btn-icon:hover { color: var(--text-primary); background: var(--surface); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--success-bg); color: var(--success);
+    }
+
+    .doc-hero {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0 36px;
+    }
+    .doc-hero h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; margin-top: 12px; }
+    .doc-meta { margin-top: 8px; font-size: 14px; color: var(--text-secondary); }
+    .doc-summary {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .summary-card {
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .summary-card strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+    .summary-card span { font-size: 12.5px; color: var(--text-secondary); }
+
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 44px;
+      padding: 44px 0 72px;
+      align-items: start;
+    }
+    .toc {
+      position: sticky;
+      top: 84px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .toc-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 10px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .toc a { font-size: 13px; color: var(--text-secondary); display: block; padding: 3px 6px; border-radius: 5px; }
+    .toc a:hover { color: var(--primary); background: var(--selected-bg); text-decoration: none; }
+
+    .prose section { padding: 0 0 32px; margin-bottom: 32px; border-bottom: 1px solid var(--border); scroll-margin-top: 84px; }
+    .prose section:last-child { border-bottom: none; margin-bottom: 0; }
+    .prose h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 10px; }
+    .prose h3 { font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
+    .prose p { font-size: 14.5px; color: var(--text-secondary); margin-bottom: 10px; }
+    .prose ul { margin: 8px 0 12px 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; color: var(--text-secondary); }
+    .prose strong { color: var(--text-primary); }
+
+    .callout {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--selected-bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+    .callout-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: transparent;
+    }
+
+    footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: 12.5px; color: var(--text-secondary); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .footer-links a { color: var(--text-secondary); }
+    .footer-links a:hover { color: var(--primary); }
+
+    @media (max-width: 860px) {
+      .doc-layout { grid-template-columns: 1fr; gap: 24px; }
+      .toc { position: static; }
+      .doc-summary { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="SnapVault home">
+        <img src="assets/logo.png" alt="SnapVault logo" width="26" height="26" style="border-radius:6px;" />
+        <span>SnapVault</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="privacy.html" class="active">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-icon" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a href="https://github.com/akshay-tare/SnapVault/releases" target="_blank" rel="noopener noreferrer" class="btn">Download Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="doc-hero">
+      <div class="container">
+        <span class="badge">100% Local-First · Zero Tracking</span>
+        <h1>Privacy Policy</h1>
+        <p class="doc-meta">Effective date: December 28, 2026 · Applies to the SnapVault desktop app (Windows, macOS, Linux) and this website</p>
+
+        <div class="doc-summary">
+          <div class="summary-card">
+            <strong>Your screenshots stay on your device</strong>
+            <span>No image, extracted text, QR code, or filename is ever uploaded to our servers.</span>
+          </div>
+          <div class="summary-card">
+            <strong>Zero accounts &amp; zero telemetry</strong>
+            <span>We do not collect analytics, usage metrics, crash reports, or advertising IDs.</span>
+          </div>
+          <div class="summary-card">
+            <strong>You own &amp; control every byte</strong>
+            <span>Originals are never silently modified or deleted, and you can delete your library anytime.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container doc-layout">
+      <aside class="toc" aria-label="Table of contents">
+        <div class="toc-title">On this page</div>
+        <ul>
+          <li><a href="#overview">1. Overview</a></li>
+          <li><a href="#desktop-data">2. Data in the Desktop App</a></li>
+          <li><a href="#no-collection">3. What We Do Not Collect</a></li>
+          <li><a href="#local-storage">4. Local Storage &amp; Security</a></li>
+          <li><a href="#qr-and-links">5. QR Codes &amp; External Links</a></li>
+          <li><a href="#backups">6. Backups &amp; Data Deletion</a></li>
+          <li><a href="#website">7. This Website</a></li>
+          <li><a href="#third-parties">8. Third-Party Services</a></li>
+          <li><a href="#children">9. Children’s Privacy</a></li>
+          <li><a href="#changes">10. Changes to This Policy</a></li>
+          <li><a href="#contact">11. Contact</a></li>
+        </ul>
+      </aside>
+
+      <article class="prose">
+        <section id="overview">
+          <h2>1. Overview</h2>
+          <p>SnapVault is a standalone, free, open-source desktop application designed to help you organize, search, and manage screenshots directly on your computer. Privacy is built into the architecture itself: <strong>we do not operate a backend server, user account system, or cloud sync service</strong>.</p>
+          <p>This Privacy Policy explains clearly how SnapVault handles your data on your device and when you visit our GitHub Pages landing page.</p>
+        </section>
+
+        <section id="desktop-data">
+          <h2>2. Data Processed Locally in the Desktop App</h2>
+          <p>All data processing takes place strictly inside your local computer, offline:</p>
+          <ul>
+            <li><strong>Screenshots and images:</strong> Files you import, paste from the clipboard, capture directly, or monitor via watched folders are copied into the local library folder you choose during onboarding.</li>
+            <li><strong>Extracted text (OCR):</strong> Text recognition runs locally on your computer (for example, using bundled or locally installed Tesseract OCR). Neither images nor extracted text ever leave your device.</li>
+            <li><strong>QR code contents:</strong> QR codes detected inside screenshots are decoded locally and stored in your local database.</li>
+            <li><strong>Organization metadata:</strong> Tags, categories, favorites, collections, OCR corrections, smart views, and duplicate groupings are saved only in your local SnapVault database file.</li>
+            <li><strong>Folder paths &amp; app settings:</strong> Watch-folder locations, theme preference, trash retention settings, and keyboard shortcuts are stored locally.</li>
+          </ul>
+          <div class="callout">
+            <strong>Original files stay safe:</strong> By default, SnapVault uses managed copy mode. It does not silently modify, rename, move, or delete your original files outside the SnapVault library folder.
+          </div>
+        </section>
+
+        <section id="no-collection">
+          <h2>3. Information We Do Not Collect</h2>
+          <p>We do <strong>not</strong> collect, transmit, store, sell, or share any of the following:</p>
+          <ul>
+            <li>Personal information (such as your name, email address, phone number, or billing details)</li>
+            <li>Your screenshots, thumbnails, extracted text, tags, or QR code payloads</li>
+            <li>Device identifiers, IP addresses, or location data from the desktop app</li>
+            <li>Usage analytics, telemetry, keystrokes, or behavioral tracking</li>
+            <li>Automatic crash reports sent over the internet</li>
+          </ul>
+        </section>
+
+        <section id="local-storage">
+          <h2>4. Local Storage &amp; Security</h2>
+          <p>SnapVault stores your managed library and search index inside the local folder you select on your computer. Because there are no cloud servers, the security of your screenshots depends on the security of your device and operating system account.</p>
+          <div class="callout callout-warn">
+            <strong>Important encryption disclosure:</strong> SnapVault does not currently apply app-level password encryption to your local library folder. If you store sensitive screenshots (such as financial documents, IDs, or credentials), we strongly recommend enabling your operating system’s built-in drive encryption: <strong>BitLocker</strong> (Windows), <strong>FileVault</strong> (macOS), or <strong>full-disk encryption</strong> (Linux).
+          </div>
+          <p>We also recommend keeping your operating system updated and using a strong device login password.</p>
+        </section>
+
+        <section id="qr-and-links">
+          <h2>5. QR Codes &amp; External Links</h2>
+          <p>When SnapVault detects a QR code inside a screenshot, it displays the decoded text safely for you to inspect or copy:</p>
+          <ul>
+            <li>SnapVault <strong>never</strong> automatically opens URLs, dials phone numbers, joins Wi-Fi networks, or triggers payment actions found in QR codes.</li>
+            <li>External web links (<code>http://</code> or <code>https://</code>) require explicit user confirmation before opening in your default web browser.</li>
+          </ul>
+        </section>
+
+        <section id="backups">
+          <h2>6. Backups, Retention &amp; Deleting Your Data</h2>
+          <p>Because all data lives on your computer, you have complete control over retention and deletion:</p>
+          <ul>
+            <li><strong>Trash retention:</strong> Items moved to Trash inside SnapVault can be restored before the retention period expires (default: 30 days, configurable in Settings).</li>
+            <li><strong>Local backups:</strong> When you create a backup in SnapVault, the snapshot is written only to the local folder you select, along with integrity checksums so restores can be verified.</li>
+            <li><strong>Complete removal:</strong> Deleting your SnapVault library folder and uninstalling the app permanently removes all SnapVault-managed copies, thumbnails, and metadata.</li>
+          </ul>
+        </section>
+
+        <section id="website">
+          <h2>7. This Website (Landing Page)</h2>
+          <p>The SnapVault landing page is a static website hosted on <strong>GitHub Pages</strong>.</p>
+          <ul>
+            <li>This site does not use tracking cookies, advertising scripts, or third-party analytics.</li>
+            <li>The interactive search demo on the homepage runs entirely in your browser using sample data and never submits queries to any server.</li>
+            <li>As a standard web hosting provider, GitHub may collect basic server access logs (such as IP address and browser user agent) to operate and secure GitHub Pages. See GitHub’s privacy statement for details.</li>
+          </ul>
+        </section>
+
+        <section id="third-parties">
+          <h2>8. Third-Party Services &amp; Links</h2>
+          <p>Our website and documentation link to external services you may choose to visit voluntarily:</p>
+          <ul>
+            <li><strong>GitHub</strong> (source code, releases, issues, and documentation) — governed by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub’s Privacy Statement</a>.</li>
+            <li><strong>Buy Me a Coffee</strong> (optional voluntary support) — governed by <a href="https://www.buymeacoffee.com/privacy-policy" target="_blank" rel="noopener noreferrer">Buy Me a Coffee’s Privacy Policy</a>.</li>
+          </ul>
+          <p>We do not control and are not responsible for the privacy practices of third-party websites.</p>
+        </section>
+
+        <section id="children">
+          <h2>9. Children’s Privacy</h2>
+          <p>Because SnapVault does not collect personal information from anyone, it does not knowingly collect personal information from children under 13 (or the minimum age required in your jurisdiction).</p>
+        </section>
+
+        <section id="changes">
+          <h2>10. Changes to This Privacy Policy</h2>
+          <p>We may update this Privacy Policy as SnapVault evolves (for example, when optional features such as an encrypted local vault are introduced). Any updates will be published on this page with an updated effective date, and all changes will be publicly visible in the project’s Git commit history.</p>
+        </section>
+
+        <section id="contact">
+          <h2>11. Contact &amp; Questions</h2>
+          <p>Because SnapVault is open source, the fastest way to ask privacy questions, inspect how the app works, or report a security concern is via GitHub:</p>
+          <ul>
+            <li><strong>General questions &amp; issues:</strong> <a href="https://github.com/akshay-tare/SnapVault/issues" target="_blank" rel="noopener noreferrer">github.com/akshay-tare/SnapVault/issues</a></li>
+            <li><strong>Security reports:</strong> Please follow our <a href="https://github.com/akshay-tare/SnapVault/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a> guidelines.</li>
+            <li><strong>Source code:</strong> <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">github.com/akshay-tare/SnapVault</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <img src="assets/logo.png" alt="SnapVault logo" width="18" height="18" style="border-radius:4px;" />
+        <strong style="color:var(--text-primary);">SnapVault</strong>
+        <span>· Free, open-source, offline screenshot library.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+        <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://buymeacoffee.com/akshaytare" target="_blank" rel="noopener noreferrer" style="background:#FFDD00;color:#111827;padding:5px 10px;border-radius:6px;font-weight:600;">☕ Buy me a coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      themeIcon.innerHTML = next === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    });
+  </script>
+</body>
+</html>

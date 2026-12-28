@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Use — SnapVault</title>
+  <meta name="description" content="SnapVault Terms of Use: MIT open-source license, user responsibilities, local backups, warranties disclaimer, and acceptable use for the SnapVault desktop app." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <meta property="og:title" content="Terms of Use — SnapVault" />
+  <meta property="og:description" content="Terms of Use and MIT open-source license information for SnapVault." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo.png" />
+  <style>
+    :root, [data-theme="light"] {
+      --canvas: #FFFFFF;
+      --surface: #F5F7FA;
+      --surface-raised: #FFFFFF;
+      --text-primary: #162338;
+      --text-secondary: #475569;
+      --border: #D8DFE8;
+      --primary: #345CF4;
+      --primary-hover: #2549D9;
+      --primary-fg: #FFFFFF;
+      --selected-bg: #E8EDFF;
+      --warning: #92400E;
+      --warning-bg: #FEF3C7;
+      --shadow-sm: 0 1px 2px rgba(22, 35, 56, 0.05);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+    }
+    [data-theme="dark"] {
+      --canvas: #0F172A;
+      --surface: #1E293B;
+      --surface-raised: #162033;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --border: #334155;
+      --primary: #5B7CFA;
+      --primary-hover: #708DFB;
+      --primary-fg: #FFFFFF;
+      --selected-bg: #1E2A54;
+      --warning: #FDE68A;
+      --warning-bg: #78350F;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --nav-bg: rgba(15, 23, 42, 0.9);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--canvas);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+    .brand:hover { text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 500; color: var(--text-secondary); }
+    .nav-links a { color: var(--text-secondary); }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 34px; padding: 0 13px; border-radius: 6px; font-size: 13px; font-weight: 600;
+      background: var(--primary); color: var(--primary-fg); border: 1px solid var(--primary);
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-hover); text-decoration: none; }
+    .btn-icon {
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0;
+      width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-raised); color: var(--text-secondary);
+    }
+    .btn-icon:hover { color: var(--text-primary); background: var(--surface); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--selected-bg); color: var(--primary);
+    }
+
+    .doc-hero {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0 36px;
+    }
+    .doc-hero h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; margin-top: 12px; }
+    .doc-meta { margin-top: 8px; font-size: 14px; color: var(--text-secondary); }
+
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 44px;
+      padding: 44px 0 72px;
+      align-items: start;
+    }
+    .toc {
+      position: sticky;
+      top: 84px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .toc-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 10px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .toc a { font-size: 13px; color: var(--text-secondary); display: block; padding: 3px 6px; border-radius: 5px; }
+    .toc a:hover { color: var(--primary); background: var(--selected-bg); text-decoration: none; }
+
+    .prose section { padding: 0 0 32px; margin-bottom: 32px; border-bottom: 1px solid var(--border); scroll-margin-top: 84px; }
+    .prose section:last-child { border-bottom: none; margin-bottom: 0; }
+    .prose h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 10px; }
+    .prose p { font-size: 14.5px; color: var(--text-secondary); margin-bottom: 10px; }
+    .prose ul { margin: 8px 0 12px 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; color: var(--text-secondary); }
+    .prose strong { color: var(--text-primary); }
+
+    .callout {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--selected-bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+    .license-box {
+      margin: 14px 0;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: 12.5px; color: var(--text-secondary); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .footer-links a { color: var(--text-secondary); }
+    .footer-links a:hover { color: var(--primary); }
+
+    @media (max-width: 860px) {
+      .doc-layout { grid-template-columns: 1fr; gap: 24px; }
+      .toc { position: static; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="SnapVault home">
+        <img src="assets/logo.png" alt="SnapVault logo" width="26" height="26" style="border-radius:6px;" />
+        <span>SnapVault</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html" class="active">Terms of Use</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-icon" id="themeToggle" title="Toggle light / dark mode" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a href="https://github.com/akshay-tare/SnapVault/releases" target="_blank" rel="noopener noreferrer" class="btn">Download Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="doc-hero">
+      <div class="container">
+        <span class="badge">Open Source · MIT License</span>
+        <h1>Terms of Use</h1>
+        <p class="doc-meta">Effective date: December 28, 2026 · Applies to the SnapVault desktop app, source code, and website</p>
+      </div>
+    </div>
+
+    <div class="container doc-layout">
+      <aside class="toc" aria-label="Table of contents">
+        <div class="toc-title">On this page</div>
+        <ul>
+          <li><a href="#acceptance">1. Acceptance of Terms</a></li>
+          <li><a href="#license">2. Open-Source License (MIT)</a></li>
+          <li><a href="#your-content">3. Your Content &amp; Responsibility</a></li>
+          <li><a href="#backups">4. Backups &amp; Redaction Notice</a></li>
+          <li><a href="#acceptable-use">5. Acceptable Use</a></li>
+          <li><a href="#third-party">6. Third-Party Components</a></li>
+          <li><a href="#warranties">7. Disclaimer of Warranties</a></li>
+          <li><a href="#liability">8. Limitation of Liability</a></li>
+          <li><a href="#updates">9. Updates &amp; Modifications</a></li>
+          <li><a href="#contact">10. Contact</a></li>
+        </ul>
+      </aside>
+
+      <article class="prose">
+        <section id="acceptance">
+          <h2>1. Acceptance of Terms</h2>
+          <p>By downloading, installing, compiling, or using SnapVault (the “Software”) or visiting this website, you agree to these Terms of Use and our <a href="privacy.html">Privacy Policy</a>. If you do not agree with these terms, please do not use the Software.</p>
+        </section>
+
+        <section id="license">
+          <h2>2. Open-Source License (MIT)</h2>
+          <p>SnapVault is free and open-source software released under the <strong>MIT License</strong>. You are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the license conditions:</p>
+          <div class="license-box">MIT License
+
+Copyright (c) 2026 Akshay Tare &amp; SnapVault Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</div>
+          <p>The official license file is available in the <a href="https://github.com/akshay-tare/SnapVault/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">SnapVault GitHub repository</a>.</p>
+        </section>
+
+        <section id="your-content">
+          <h2>3. Your Content &amp; Responsibility</h2>
+          <p>You retain <strong>100% ownership</strong> of all screenshots, images, extracted text, tags, collections, and other content you store in SnapVault. We do not access, claim rights to, or host your content.</p>
+          <p>You are solely responsible for ensuring that you have the legal right to capture, store, edit, and share any images or text processed using SnapVault, and for safeguarding your computer and local files.</p>
+        </section>
+
+        <section id="backups">
+          <h2>4. Backups, Trash &amp; Redaction Notice</h2>
+          <ul>
+            <li><strong>Keep independent backups:</strong> Although SnapVault copies originals into a managed folder and includes local backup tools, you should maintain independent backups of irreplaceable files.</li>
+            <li><strong>Trash &amp; permanent deletion:</strong> Moving an item to Trash removes it from active views; permanently deleting items or emptying Trash removes SnapVault’s managed copy and cannot be undone once confirmed.</li>
+            <li><strong>Non-destructive editing:</strong> SnapVault’s built-in editor saves edited or redacted images as separate copies so your original image remains untouched. Before sharing a redacted screenshot publicly, always verify that sensitive areas are fully obscured in the exported copy.</li>
+            <li><strong>OCR accuracy:</strong> Offline text recognition is automated and may contain errors depending on image quality, fonts, or layout. Always double-check critical text (such as account numbers, totals, or URLs) before relying on it.</li>
+          </ul>
+        </section>
+
+        <section id="acceptable-use">
+          <h2>5. Acceptable Use</h2>
+          <p>You agree not to use SnapVault to:</p>
+          <ul>
+            <li>Violate any applicable local, national, or international law or regulation</li>
+            <li>Infringe upon the privacy, intellectual property, or confidentiality rights of others</li>
+            <li>Distribute malicious or modified installers misrepresented as official SnapVault releases</li>
+          </ul>
+          <p>Official installers are published only on the <a href="https://github.com/akshay-tare/SnapVault/releases" target="_blank" rel="noopener noreferrer">SnapVault GitHub Releases</a> page.</p>
+        </section>
+
+        <section id="third-party">
+          <h2>6. Third-Party Components &amp; Links</h2>
+          <p>SnapVault incorporates open-source libraries and tools (such as Tauri, React, Rust crates, SQLite, and Tesseract OCR), each governed by its own respective license. External links on this website or in QR codes decoded by the app lead to third-party sites that we do not operate or endorse.</p>
+          <div class="callout">
+            <strong>QR code caution:</strong> Always review decoded URLs carefully before confirming to open them in your browser. SnapVault does not verify whether third-party websites are safe.
+          </div>
+        </section>
+
+        <section id="warranties">
+          <h2>7. Disclaimer of Warranties</h2>
+          <p>THE SOFTWARE AND WEBSITE ARE PROVIDED <strong>“AS IS”</strong> AND <strong>“AS AVAILABLE”</strong>, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. WE DO NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED, ERROR-FREE, OR FREE OF HARMFUL COMPONENTS.</p>
+        </section>
+
+        <section id="liability">
+          <h2>8. Limitation of Liability</h2>
+          <p>IN NO EVENT SHALL THE AUTHORS, COPYRIGHT HOLDERS, OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY—WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE—ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE, THIS WEBSITE, DATA LOSS, OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+        </section>
+
+        <section id="updates">
+          <h2>9. Updates &amp; Modifications</h2>
+          <p>We may update SnapVault, discontinue features, or revise these Terms of Use from time to time. Changes to these terms become effective when posted on this page with an updated effective date. Continued use of the Software or website after updates constitutes acceptance of the revised terms.</p>
+        </section>
+
+        <section id="contact">
+          <h2>10. Contact</h2>
+          <p>If you have questions about these Terms of Use, please reach out through our public GitHub repository:</p>
+          <ul>
+            <li><strong>Issues &amp; questions:</strong> <a href="https://github.com/akshay-tare/SnapVault/issues" target="_blank" rel="noopener noreferrer">github.com/akshay-tare/SnapVault/issues</a></li>
+            <li><strong>Source code:</strong> <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">github.com/akshay-tare/SnapVault</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <img src="assets/logo.png" alt="SnapVault logo" width="18" height="18" style="border-radius:4px;" />
+        <strong style="color:var(--text-primary);">SnapVault</strong>
+        <span>· Free, open-source, offline screenshot library.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+        <a href="https://github.com/akshay-tare/SnapVault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://buymeacoffee.com/akshaytare" target="_blank" rel="noopener noreferrer" style="background:#FFDD00;color:#111827;padding:5px 10px;border-radius:6px;font-weight:600;">☕ Buy me a coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      themeIcon.innerHTML = next === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    });
+  </script>
+</body>
+</html>
