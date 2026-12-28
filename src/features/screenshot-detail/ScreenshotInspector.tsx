@@ -525,7 +525,7 @@ export function ScreenshotInspector({
                   )}
                 </div>
                 <pre className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-md border border-[var(--border-subtle)] bg-[var(--surface)] p-2.5 font-sans text-xs text-[var(--text-primary)]">
-                  {detail.rawOcrText || "No extracted OCR text yet."}
+                  {detail.rawOcrText || "No text found yet."}
                 </pre>
               </div>
 
@@ -534,7 +534,7 @@ export function ScreenshotInspector({
                   htmlFor="inspector-correction"
                   className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
                 >
-                  My correction (searchable, preserves raw OCR)
+                  Your edited text (always searchable)
                 </label>
                 <textarea
                   id="inspector-correction"

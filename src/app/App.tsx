@@ -739,7 +739,7 @@ export function App() {
                 Local storage
               </div>
               <div className="tabular mt-1 text-[11px] text-[var(--text-secondary)]">
-                {formatFileSize(counts.totalBytes)} managed originals
+                {formatFileSize(counts.totalBytes)} used
               </div>
             </div>
           </div>
@@ -767,7 +767,7 @@ export function App() {
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <RefreshCw className="h-3 w-3 shrink-0 animate-spin text-[var(--primary)]" />
             <span className="tabular font-medium text-[var(--text-primary)]">
-              OCR {ocrProgress.processed} / {ocrProgress.total}
+              Scanning text {ocrProgress.processed} / {ocrProgress.total}
             </span>
             <div className="h-1.5 w-36 overflow-hidden rounded-full bg-[var(--border-subtle)]">
               <div

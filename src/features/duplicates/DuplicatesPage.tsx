@@ -67,8 +67,8 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
           <h1 className="text-xl font-semibold text-[var(--text-primary)]">Duplicate review</h1>
           <p className="text-xs text-[var(--text-secondary)]">
             {mode === "exact"
-              ? "Grouped by full SHA-256 byte identity. External source files are never deleted."
-              : "Possibly similar images grouped by perceptual dHash (Hamming distance ≤ 8). Always review manually before trashing."}
+              ? "Identical copies found in your library. Your original files stay safe in their folders."
+              : "Screenshots that look alike. Always review them before moving anything to Trash."}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -123,14 +123,14 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
                 <RefreshCw className="h-4 w-4 animate-spin text-[var(--primary)]" />
                 <span>
                   {mode === "exact"
-                    ? "Scanning for exact duplicates…"
-                    : "Computing perceptual hashes…"}
+                    ? "Looking for identical copies…"
+                    : "Looking for similar screenshots…"}
                 </span>
               </div>
               <p className="mb-3 text-xs text-[var(--text-secondary)]">
                 {mode === "exact"
-                  ? "Comparing SHA-256 byte identities across your managed library."
-                  : "Analyzing visual fingerprints (64-bit dHash) to group similar screenshots."}
+                  ? "Checking your library for exact matching screenshots."
+                  : "Comparing how your screenshots look to group similar ones together."}
               </p>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
                 <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--primary)]" />
@@ -153,8 +153,8 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
             </h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {mode === "exact"
-                ? "Your library currently has no identical copies sharing the same SHA-256 hash."
-                : "No distinct screenshots were within the perceptual similarity threshold."}
+                ? "No identical copies were found in your library."
+                : "No similar-looking screenshots were found."}
             </p>
           </div>
         ) : mode === "exact" ? (
@@ -169,7 +169,7 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
                 </div>
                 <div className="tabular text-xs text-[var(--text-secondary)]">
                   {formatFileSize(group.sizeBytes)} each ·{" "}
-                  {formatFileSize(group.logicalDuplicateBytes)} logical duplicate bytes
+                  {formatFileSize(group.logicalDuplicateBytes)} in extra copies
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -223,7 +223,7 @@ export function DuplicatesPage({ refreshToken, onChanged }: DuplicatesPageProps)
                   {group.itemCount} possibly similar images
                 </div>
                 <div className="text-xs text-[var(--text-secondary)]">
-                  dHash threshold ≤ {group.maxDistance}
+                  Looks similar
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">

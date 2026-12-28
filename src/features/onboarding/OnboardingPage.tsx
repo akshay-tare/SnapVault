@@ -149,8 +149,8 @@ export function OnboardingPage({
         <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] p-3 text-xs text-[var(--text-secondary)]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />
           <span>
-            No account, cloud sync, or telemetry. Note: P0 libraries are stored unencrypted in your
-            local OS user folder.
+            No account, cloud upload, or tracking. Your screenshots stay in this folder on your
+            computer.
           </span>
         </div>
 

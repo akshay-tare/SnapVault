@@ -322,7 +322,7 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
           {usage && (
             <dl className="mb-3 space-y-1.5 text-xs">
               <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Managed originals (deduplicated)</dt>
+                <dt className="text-[var(--text-secondary)]">Saved screenshots</dt>
                 <dd className="tabular font-medium text-[var(--text-primary)]">
                   {formatFileSize(usage.managedBlobBytes)}
                 </dd>
@@ -364,8 +364,8 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
             Backup & restore
           </h2>
           <p className="mb-3 text-xs text-[var(--text-secondary)]">
-            Create a SHA-256 verified snapshot outside your active library, or restore into a fresh
-            folder while keeping your current library recoverable.
+            Save a verified backup copy outside your library, or restore into a new folder while
+            keeping your current library safe.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -447,13 +447,13 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
               </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[var(--text-secondary)]">Schema version</dt>
+              <dt className="text-[var(--text-secondary)]">Library format</dt>
               <dd className="tabular text-[var(--text-primary)]">v{appState.schemaVersion}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[var(--text-secondary)]">Local OCR engine</dt>
+              <dt className="text-[var(--text-secondary)]">Text recognition</dt>
               <dd className="text-[var(--text-primary)]">
-                {appState.ocrAvailable ? "Available offline" : "Not installed (Tesseract required)"}
+                {appState.ocrAvailable ? "Ready (offline)" : "Not installed on this computer"}
               </dd>
             </div>
           </dl>
@@ -462,11 +462,11 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
         <section className="flex items-start gap-3 rounded-lg border border-[var(--warning)]/30 bg-[var(--warning-bg)] p-4 text-xs text-[var(--warning)]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <p className="font-semibold">Privacy & encryption status</p>
+            <p className="font-semibold">Privacy & protection</p>
             <p className="mt-1">
-              SnapVault operates offline with no account, cloud OCR, or telemetry. P0 libraries are
-              not encrypted by SnapVault; rely on OS disk encryption (such as BitLocker) until the
-              approved P1 encrypted vault is implemented.
+              Everything stays offline on your computer with no account, cloud upload, or tracking.
+              SnapVault does not password-protect this folder yet — use your computer's built-in
+              drive encryption (such as BitLocker) for extra protection.
             </p>
           </div>
         </section>

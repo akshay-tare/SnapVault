@@ -236,7 +236,7 @@ export function ExtractedTextPage({
             Extracted text
           </h1>
           <p className="text-xs text-[var(--text-secondary)]">
-            Verify recognized text side-by-side. Corrections are searchable and preserve raw OCR.
+            Read and edit text found in your screenshots. Your original detected text is always kept safe.
           </p>
         </div>
 
@@ -248,7 +248,7 @@ export function ExtractedTextPage({
               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--danger)] px-3 text-xs font-medium text-white hover:opacity-90"
             >
               <Square className="h-3 w-3 fill-current" />
-              Stop OCR
+              Stop scan
             </button>
           ) : (
             <button
@@ -257,7 +257,7 @@ export function ExtractedTextPage({
               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Run OCR for all
+              Scan all text
             </button>
           )}
 
@@ -288,8 +288,8 @@ export function ExtractedTextPage({
               <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--primary)]" />
               <span className="tabular font-semibold text-[var(--text-primary)]">
                 {ocrProgress.total > 0
-                  ? `Extracting text: ${ocrProgress.processed} / ${ocrProgress.total} (${pct}%)`
-                  : "Preparing OCR queue…"}
+                  ? `Scanning text: ${ocrProgress.processed} / ${ocrProgress.total} (${pct}%)`
+                  : "Preparing text scan…"}
               </span>
               {ocrProgress.currentFile && (
                 <span className="truncate text-[var(--text-secondary)]">
@@ -316,7 +316,7 @@ export function ExtractedTextPage({
         <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-1.5 text-xs text-[var(--text-secondary)]">
           <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
           <span className="tabular font-medium text-[var(--text-primary)]">
-            {ocrProgress.cancelled ? "OCR stopped" : "OCR complete"}: {ocrProgress.processed} /{" "}
+            {ocrProgress.cancelled ? "Scan stopped" : "Scan complete"}: {ocrProgress.processed} /{" "}
             {ocrProgress.total}
           </span>
           <span className="tabular">
@@ -496,8 +496,8 @@ export function ExtractedTextPage({
                 <div className="flex min-h-0 flex-col gap-4">
                   <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--canvas)]">
                     <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface)]/60 px-3.5 py-2">
-                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                        Raw recognition
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        Detected text
                       </span>
                       <div className="flex items-center gap-2">
                         {active.rawText && (
@@ -530,7 +530,7 @@ export function ExtractedTextPage({
                         htmlFor="text-page-correction"
                         className="text-xs font-semibold text-[var(--text-secondary)]"
                       >
-                        My correction (searchable)
+                        Your edited text
                       </label>
                       <button
                         type="button"
