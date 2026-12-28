@@ -1,42 +1,116 @@
+<div align="center">
+
+<img src="src-tauri/icons/128x128.png" alt="SnapVault logo" width="84" height="84" />
+
 # SnapVault
 
-**Find any screenshot in seconds — completely private and offline on your computer.**
+### Find any screenshot in seconds — completely private and offline on your computer.
 
-SnapVault turns cluttered folders of screenshots into an organized, searchable personal library. No account, no cloud upload, and no tracking.
+Turn cluttered folders of screenshots into a fast, organized, searchable personal library.  
+**No account. No cloud upload. No tracking.**
 
-## What you can do with SnapVault
+<p>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows-345CF4?style=flat-square" />
+  <img alt="Privacy" src="https://img.shields.io/badge/privacy-100%25_offline-166534?style=flat-square" />
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-345CF4?style=flat-square" />
+</p>
 
-- **Automatic import** — Watch your `Pictures\Screenshots` folder, drag & drop images in, press `Ctrl + V` to paste a screenshot, or press **`Ctrl + Shift + S`** to capture your screen instantly. Your original files are never moved or deleted.
-- **Instant search** — Search by filename, notes, tags, categories, or the text inside your screenshots (`Ctrl + K`).
-- **Text extraction & editing** — Read, copy, export, and edit text found in your screenshots side-by-side with the image.
-- **Duplicate cleanup** — Review exact matching copies and similar-looking screenshots side-by-side before moving anything to Trash.
-- **QR code reader** — View and copy QR code contents safely without opening links automatically.
-- **Organize your way** — Favorites, custom tags, categories, collections, and saved smart views.
-- **Built-in editor & redaction** — Highlight, outline, rotate, and permanently black out sensitive info on a safe edited copy.
-- **Verified backups** — Save a backup outside your library and restore safely without overwriting your current screenshots.
-- **Light, dark, and system themes** — Clean desktop workspace built for speed.
+[Why SnapVault](#-why-snapvault) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
 
-## Privacy first
+</div>
 
-- Works completely offline after installation.
-- No sign-in, no subscription, no analytics or telemetry.
-- Originals stay untouched in their original folders.
+---
 
-## For developers
+## ✨ Why SnapVault
 
-Built with **Tauri 2**, **Rust**, **SQLite (FTS5)**, **React**, **TypeScript**, **Vite**, and **Tailwind CSS**.
+Screenshots pile up fast — receipts, error messages, designs, notes, QR codes, and chats — usually named something useless like `Screenshot (482).png`.
+
+**SnapVault** gives every screenshot a permanent, searchable home right on your computer so you can find what you saw in seconds, without ever uploading your personal images to the internet.
+
+---
+
+## 🚀 Features
+
+| | Feature | What it does for you |
+| :-: | :--- | :--- |
+| ⚡ | **Instant Search** | Press **`Ctrl + K`** to search filenames, notes, tags, categories, and even text inside your screenshots. |
+| 📥 | **Effortless Import** | Auto-watch your `Pictures\Screenshots` folder, drag & drop files in, paste with **`Ctrl + V`**, or capture your screen with **`Ctrl + Shift + S`**. |
+| 📝 | **Side-by-Side Text Reader** | Scan text from a single screenshot or your entire library in the background. Read, copy, export to `.txt`, or edit detected text without losing the original. |
+| 🧹 | **Smart Duplicate Cleanup** | Spot exact matching copies and similar-looking screenshots side-by-side before moving anything to Trash. |
+| 📱 | **Safe QR Code Reader** | View and copy QR code contents without links, payments, or actions ever running automatically. |
+| 🗂️ | **Organize Your Way** | Group screenshots with Favorites, Tags, Categories, Collections, Timeline view, and Saved Smart Views. |
+| 🖍️ | **Edit & Redact** | Highlight, outline, rotate, and permanently black out sensitive details on a safe edited copy. |
+| 🛡️ | **Verified Backups** | Save a verified backup copy outside your library and restore into a new folder without risking your current library. |
+| 🌓 | **Made for Comfort** | Clean Light, Dark, and System themes with smooth pagination and fast scrolling for large libraries. |
+
+---
+
+## ⌨️ Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| **`Ctrl + K`** | Focus global search |
+| **`Ctrl + Shift + S`** | Capture your screen directly into SnapVault |
+| **`Ctrl + V`** | Paste a screenshot from your clipboard |
+| **`Ctrl + Click`** / **`Cmd + Click`** | Select or deselect multiple screenshots |
+| **`Shift + Click`** | Select a range of screenshots |
+| **`Ctrl + A`** / **`Cmd + A`** | Select all visible screenshots |
+| **`←`** / **`→`** | Move between screenshots in full-screen preview |
+| **`Esc`** | Close preview, dialog, or clear selection |
+
+---
+
+## 🔒 Privacy by Design
+
+- **100% offline** — SnapVault works without an internet connection after installation.
+- **No accounts or subscriptions** — No sign-in walls, no upsells, no telemetry.
+- **Originals stay safe** — Importing copies your screenshots into your chosen library folder without moving or deleting the originals.
+- **Trash before delete** — Removed screenshots go to Trash first, and permanent deletion always asks for confirmation.
+- **Honest about protection** — SnapVault does not password-protect your library folder yet. For extra security, turn on your computer's built-in drive encryption (such as BitLocker on Windows).
+
+---
+
+## 🛠️ For Developers
+
+<details>
+<summary><strong>Click to view tech stack & build commands</strong></summary>
+
+<br />
+
+SnapVault is a standalone desktop app built with **Tauri 2**, **Rust**, **SQLite (FTS5)**, **React**, **TypeScript**, **Vite**, and **Tailwind CSS**.
 
 ```powershell
+# Install dependencies
 pnpm install
-pnpm tauri dev      # Launch the desktop app locally
-pnpm build          # Typecheck and build the frontend
-pnpm test           # Run frontend unit tests
+
+# Launch desktop app in dev mode
+pnpm tauri dev
+
+# Typecheck, build frontend, and run tests
+pnpm build
+pnpm test
 cargo test --manifest-path src-tauri/Cargo.toml
-pnpm tauri build    # Build Windows .msi and .exe installers
+
+# Build Windows installers (.msi and .exe)
+pnpm tauri build
 ```
 
-For offline text recognition on Windows, install Tesseract (`winget install UB-Mannheim.TesseractOCR`). See [src-tauri/resources/ocr/README.md](src-tauri/resources/ocr/README.md) for details.
+For local offline text recognition on Windows, install Tesseract:
 
-## License
+```powershell
+winget install UB-Mannheim.TesseractOCR
+```
 
-[MIT](LICENSE)
+See [src-tauri/resources/ocr/README.md](src-tauri/resources/ocr/README.md) for details.
+
+</details>
+
+---
+
+<div align="center">
+
+Released under the [MIT License](LICENSE).  
+Built with care for fast, private screenshot organization.
+
+</div>
