@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
-import { Copy, Download, FileText, RefreshCw, Sparkles, Square } from "lucide-react";
+import {
+  CheckCircle2,
+  Copy,
+  Download,
+  FileText,
+  RefreshCw,
+  Sparkles,
+  Square,
+} from "lucide-react";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
 import { formatDateTime } from "@/shared/lib/format";
@@ -39,14 +47,18 @@ export function ExtractedTextPage({
   const [items, setItems] = useState<ExtractedTextItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [runningSingle, setRunningSingle] = useState(false);
+  const [startingBatch, setStartingBatch] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (showSpinner = false) => {
+    if (showSpinner || !hasLoadedOnce) setLoading(true);
     try {
       const data = await ipcClient.listExtractedTextItems(filter === "all" ? undefined : filter);
       setItems(data);
+      setHasLoadedOnce(true);
       if (data.length > 0 && !data.some((d) => d.screenshotId === selectedId)) {
         setSelectedId(data[0].screenshotId);
       }
@@ -56,8 +68,15 @@ export function ExtractedTextPage({
   };
 
   useEffect(() => {
-    void load();
-  }, [filter, refreshToken]);
+    void load(!hasLoadedOnce);
+  }, [filter]);
+
+  // Silent live refresh during background OCR (no flicker)
+  useEffect(() => {
+    if (hasLoadedOnce) {
+      void load(false);
+    }
+  }, [refreshToken]);
 
   const active = items.find((i) => i.screenshotId === selectedId) ?? null;
 
@@ -72,31 +91,36 @@ export function ExtractedTextPage({
       await ipcClient.saveTextCorrection(active.screenshotId, draft);
       onNotify("Correction saved");
       onChanged();
-      await load();
+      await load(false);
     } finally {
       setSaving(false);
     }
   };
 
   const handleRetryOcr = async () => {
-    if (!active) return;
+    if (!active || runningSingle) return;
+    setRunningSingle(true);
     try {
       await ipcClient.retryOcr(active.screenshotId);
       onNotify("OCR completed");
       onChanged();
-      await load();
+      await load(false);
     } catch {
-      onNotify("Tesseract OCR is not installed on this system");
+      onNotify("Tesseract OCR failed or is unavailable");
+    } finally {
+      setRunningSingle(false);
     }
   };
 
   const handleRunAllOcr = async () => {
+    if (startingBatch || ocrProgress.active) return;
+    setStartingBatch(true);
     try {
       const count = await ipcClient.startBatchOcr();
       if (count === 0) {
         onNotify("All screenshots already have OCR extracted");
       } else {
-        onNotify(`Started background OCR for ${count} screenshot(s)`);
+        onNotify(`Started OCR for ${count} screenshot(s)`);
       }
     } catch (err) {
       const msg =
@@ -104,6 +128,8 @@ export function ExtractedTextPage({
           ? String((err as { safeMessage: string }).safeMessage)
           : "Could not start batch OCR";
       onNotify(msg);
+    } finally {
+      setStartingBatch(false);
     }
   };
 
@@ -131,10 +157,12 @@ export function ExtractedTextPage({
     onNotify("Text copied");
   };
 
+  const isBatchActive = ocrProgress.active || startingBatch;
   const pct =
     ocrProgress.total > 0
       ? Math.min(100, Math.round((ocrProgress.processed / ocrProgress.total) * 100))
       : 0;
+  const showFinishedSummary = !isBatchActive && ocrProgress.total > 0;
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -147,7 +175,7 @@ export function ExtractedTextPage({
         </div>
 
         <div className="flex items-center gap-2.5">
-          {ocrProgress.active ? (
+          {isBatchActive ? (
             <button
               type="button"
               onClick={() => void handleCancelAllOcr()}
@@ -187,13 +215,15 @@ export function ExtractedTextPage({
       </div>
 
       {/* Live batch OCR progress banner */}
-      {ocrProgress.active && (
+      {isBatchActive && (
         <div className="shrink-0 border-b border-[var(--primary)]/25 bg-[var(--selected-bg)] px-6 py-3">
           <div className="mb-1.5 flex items-center justify-between gap-4 text-xs">
             <div className="flex min-w-0 items-center gap-2">
               <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--primary)]" />
               <span className="tabular font-semibold text-[var(--text-primary)]">
-                Extracting text: {ocrProgress.processed} / {ocrProgress.total} ({pct}%)
+                {ocrProgress.total > 0
+                  ? `Extracting text: ${ocrProgress.processed} / ${ocrProgress.total} (${pct}%)`
+                  : "Preparing OCR queue…"}
               </span>
               {ocrProgress.currentFile && (
                 <span className="truncate text-[var(--text-secondary)]">
@@ -201,15 +231,33 @@ export function ExtractedTextPage({
                 </span>
               )}
             </div>
-            <div className="tabular shrink-0 text-[11px] text-[var(--text-secondary)]">
+            <div className="tabular shrink-0 text-[11px] font-medium text-[var(--text-secondary)]">
               {ocrProgress.succeeded} ok · {ocrProgress.failed} failed
             </div>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
             <div
-              className="h-full rounded-full bg-[var(--primary)] transition-all duration-200"
-              style={{ width: `${pct}%` }}
+              className={`h-full rounded-full bg-[var(--primary)] transition-all duration-200 ${
+                ocrProgress.total === 0 ? "w-1/3 animate-pulse" : ""
+              }`}
+              style={ocrProgress.total > 0 ? { width: `${pct}%` } : undefined}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Finished / cancelled summary banner */}
+      {showFinishedSummary && (
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-2 text-xs text-[var(--text-secondary)]">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" />
+            <span className="tabular font-medium text-[var(--text-primary)]">
+              {ocrProgress.cancelled ? "OCR stopped" : "OCR complete"}: {ocrProgress.processed} /{" "}
+              {ocrProgress.total}
+            </span>
+            <span className="tabular">
+              ({ocrProgress.succeeded} ok, {ocrProgress.failed} failed)
+            </span>
           </div>
         </div>
       )}
@@ -228,6 +276,12 @@ export function ExtractedTextPage({
             items.map((item) => {
               const excerpt = item.correctedText || item.rawText;
               const isSelected = item.screenshotId === selectedId;
+              const statusDot =
+                item.status === "completed"
+                  ? "bg-[var(--success)]"
+                  : item.status === "failed"
+                    ? "bg-[var(--danger)]"
+                    : "bg-[var(--border)]";
               return (
                 <button
                   key={item.screenshotId}
@@ -241,11 +295,14 @@ export function ExtractedTextPage({
                     <ScreenshotImage id={item.screenshotId} alt={item.displayName} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                      {item.displayName}
+                    <div className="flex items-center gap-1.5">
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDot}`} />
+                      <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                        {item.displayName}
+                      </span>
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
-                      {excerpt || `Status: ${item.status}`}
+                      {excerpt || (item.status === "no_text" ? "No readable text" : `Status: ${item.status}`)}
                     </div>
                   </div>
                 </button>
@@ -263,21 +320,24 @@ export function ExtractedTextPage({
           ) : (
             <div className="max-w-3xl space-y-5">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                <div className="min-w-0">
+                  <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
                     {active.displayName}
                   </h2>
                   <p className="tabular text-xs text-[var(--text-muted)]">
-                    {formatDateTime(active.importedAt)} · Status: {active.status}
+                    {formatDateTime(active.importedAt)} · Status:{" "}
+                    <span className="font-medium text-[var(--text-secondary)]">{active.status}</span>
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
+                    disabled={runningSingle}
                     onClick={() => void handleRetryOcr()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
                   >
-                    <RefreshCw className="h-3.5 w-3.5" /> Run OCR
+                    <RefreshCw className={`h-3.5 w-3.5 ${runningSingle ? "animate-spin" : ""}`} />
+                    {runningSingle ? "Running OCR…" : "Run OCR"}
                   </button>
                   {(active.correctedText || active.rawText) && (
                     <>
@@ -300,12 +360,27 @@ export function ExtractedTextPage({
                 </div>
               </div>
 
+              {runningSingle && (
+                <div className="overflow-hidden rounded-lg border border-[var(--primary)]/30 bg-[var(--selected-bg)] p-3 text-xs">
+                  <div className="mb-1.5 flex items-center gap-2 font-medium text-[var(--primary)]">
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    Extracting text from {active.displayName}…
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--canvas)]">
+                    <div className="h-full w-2/3 animate-pulse rounded-full bg-[var(--primary)]" />
+                  </div>
+                </div>
+              )}
+
               <div>
                 <h3 className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
                   Raw recognition
                 </h3>
                 <pre className="min-h-[96px] whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 font-sans text-sm text-[var(--text-primary)]">
-                  {active.rawText || "No raw OCR text available yet."}
+                  {active.rawText ||
+                    (active.status === "no_text"
+                      ? "OCR completed — no readable text detected in this screenshot."
+                      : "No raw OCR text available yet. Click Run OCR or Run OCR for all.")}
                 </pre>
               </div>
 
