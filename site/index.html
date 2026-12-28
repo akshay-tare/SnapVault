@@ -752,7 +752,7 @@
         <span class="badge badge-primary">100% Offline OCR • Windows, macOS &amp; Linux • Free &amp; Open Source</span>
         <h1>Find any screenshot in seconds.</h1>
         <p class="hero-sub">
-          SnapVault is a private, offline desktop library that reads the text inside your screenshots, detects QR codes, and finds duplicates — without ever uploading an image to the cloud.
+          SnapVault is a standalone, privacy-first desktop library that reads the text inside your screenshots, detects QR codes, and finds duplicates — without ever sending an image to the cloud.
         </p>
 
         <div class="hero-ctas">
@@ -771,21 +771,73 @@
           <span>100k+ records benchmarked at 0.15 ms</span>
         </div>
 
-        <!-- ACTUAL APP SCREENSHOT GALLERY -->
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="heroScreenTabs" role="tablist" aria-label="App screenshots">
-          <button type="button" class="tab-btn active" data-screen="assets/library.png" data-alt="SnapVault Screenshot Library Dashboard">Library Dashboard</button>
-          <button type="button" class="tab-btn" data-screen="assets/search.png" data-alt="SnapVault Invoice Search Results">OCR Search Results</button>
-          <button type="button" class="tab-btn" data-screen="assets/ocr-detail.png" data-alt="SnapVault Invoice Detail with OCR">Side-by-Side OCR</button>
-          <button type="button" class="tab-btn" data-screen="assets/duplicates.png" data-alt="SnapVault Duplicate Screenshot Review">Duplicate Review</button>
-        </div>
+        <!-- FRAMED DESKTOP APP MOCKUP -->
+        <div class="mockup-frame" aria-label="SnapVault Search Results preview">
+          <div class="mockup-titlebar">
+            <div class="mockup-brand">
+              <img src="assets/logo.png" alt="SnapVault logo" width="18" height="18" style="border-radius:4px;" />
+              <span>SnapVault</span>
+            </div>
+            <div class="mockup-search">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>invoice</span>
+            </div>
+            <div class="mockup-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="mockup-body">
+            <div class="mockup-sidebar">
+              <div class="m-nav-item active"><span>All screenshots</span><span class="tabular">1,248</span></div>
+              <div class="m-nav-item"><span>Recent</span><span class="tabular">50</span></div>
+              <div class="m-nav-item"><span>Favorites</span><span class="tabular">87</span></div>
+              <div style="height:10px;"></div>
+              <div class="m-nav-item"><span>Categories</span><span class="tabular">13</span></div>
+              <div class="m-nav-item"><span>Tags</span><span class="tabular">36</span></div>
+              <div class="m-nav-item"><span>Duplicates</span><span class="tabular">12</span></div>
+              <div class="m-nav-item"><span>QR codes</span><span class="tabular">18</span></div>
+            </div>
+            <div class="mockup-content">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                <strong style="font-size:15px;">Search results</strong>
+                <span style="font-size:12px;color:var(--text-secondary);" class="tabular">3 matching screenshots for “invoice”</span>
+              </div>
 
-        <div class="mockup-frame" aria-label="SnapVault desktop screenshot preview" style="padding:0;overflow:hidden;">
-          <img
-            id="heroScreenImg"
-            src="assets/library.png"
-            alt="SnapVault Screenshot Library Dashboard"
-            style="display:block;width:100%;height:auto;"
-          />
+              <div class="m-row">
+                <div class="m-thumb" id="mockArt1"></div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">northbridge-invoice.png</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">Mar 10, 2025 · 1920 × 1080</div>
+                </div>
+                <div class="hide-sm" style="font-size:11.5px;color:var(--text-secondary);">
+                  … Northbridge Supplies · <mark>Invoice</mark> No. INV-10487 · Office Chair $298.00
+                </div>
+                <span class="badge badge-success hide-sm" style="font-size:11px;">✓ OCR</span>
+              </div>
+
+              <div class="m-row">
+                <div class="m-thumb" id="mockArt2"></div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">novatech-december.png</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">Dec 10, 2024 · 1520 × 1080</div>
+                </div>
+                <div class="hide-sm" style="font-size:11.5px;color:var(--text-secondary);">
+                  … NovaTech Solutions · <mark>INVOICE</mark> INV-2024-0376 · Total: $145.06
+                </div>
+                <span class="badge badge-success hide-sm" style="font-size:11px;">✓ OCR</span>
+              </div>
+
+              <div class="m-row">
+                <div class="m-thumb" id="mockArt3"></div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">cedar-cafe-receipt.png</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">Mar 8, 2025 · 1280 × 960</div>
+                </div>
+                <div class="hide-sm" style="font-size:11.5px;color:var(--text-secondary);">
+                  … Cedar Café · <mark>Invoice</mark>: CC-7829 · Total: $24.60 …
+                </div>
+                <span class="badge badge-success hide-sm" style="font-size:11px;">✓ OCR</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
