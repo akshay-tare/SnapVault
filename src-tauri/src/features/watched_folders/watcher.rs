@@ -62,6 +62,26 @@ pub fn spawn_background_watcher(app: AppHandle) {
                                             RecursiveMode::NonRecursive
                                         };
                                         let _ = watcher.watch(new_path, mode);
+
+                                        // Queue unimported files in this folder for chunked background catch-up
+                                        let discovered = crate::features::imports::service::collect_image_paths(&[
+                                            new_path.to_string_lossy().to_string(),
+                                        ]);
+                                        for p in discovered {
+                                            let ps = p.to_string_lossy().to_string();
+                                            let seen: bool = lib
+                                                .conn
+                                                .query_row(
+                                                    "SELECT EXISTS(SELECT 1 FROM import_sources WHERE source_path = ?1 AND outcome IN ('accepted', 'duplicate'))",
+                                                    rusqlite::params![ps],
+                                                    |r| r.get(0),
+                                                )
+                                                .unwrap_or(false);
+                                            if !seen && !pending.contains(&p) {
+                                                pending.push(p);
+                                                last_event = Instant::now();
+                                            }
+                                        }
                                     }
                                 }
                                 registered = desired;
@@ -90,10 +110,11 @@ pub fn spawn_background_watcher(app: AppHandle) {
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
 
-            // Flush debounced batch after 800 ms of quiet
+            // Flush debounced batch in small chunks so the DB lock is never held long
             if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(800) {
+                let take_n = pending.len().min(20);
                 let batch: Vec<String> = pending
-                    .drain(..)
+                    .drain(..take_n)
                     .map(|p| p.to_string_lossy().to_string())
                     .collect();
 

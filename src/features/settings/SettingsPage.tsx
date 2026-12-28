@@ -47,6 +47,7 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
   const [usage, setUsage] = useState<StorageUsage | null>(null);
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [scanningId, setScanningId] = useState<string | null>(null);
   const [pendingRestore, setPendingRestore] = useState<{
     backupDir: string;
     screenshotCount: number;
@@ -117,9 +118,19 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
     folders.some((f) => f.rootPath === appState.suggestedScreenshotsFolder);
 
   const handleRescan = async (id: string) => {
-    const res = await ipcClient.rescanWatchFolder(id);
-    flash(`Scan complete: ${res.accepted} imported, ${res.duplicates} duplicate`);
-    await load();
+    setScanningId(id);
+    flash("Scanning folder for new screenshots…");
+    try {
+      const res = await ipcClient.rescanWatchFolder(id);
+      flash(
+        `Scan complete: ${res.accepted} imported, ${res.duplicates} duplicate, ${res.skipped} skipped`,
+      );
+      await load();
+    } catch {
+      flash("Folder scan failed.");
+    } finally {
+      setScanningId(null);
+    }
   };
 
   const handleRemove = async (id: string) => {
@@ -279,11 +290,14 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
+                      disabled={scanningId === f.id}
                       onClick={() => void handleRescan(f.id)}
                       aria-label="Rescan folder"
-                      className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                      className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${scanningId === f.id ? "animate-spin" : ""}`}
+                      />
                     </button>
                     <button
                       type="button"
