@@ -528,6 +528,15 @@ export function App() {
             dispatch(setActiveCollectionId(id));
             setRoute("all");
           }}
+          onApplySmartFilter={(filterJson) => {
+            try {
+              const parsed = JSON.parse(filterJson) as { query?: string };
+              dispatch(setSearchQuery(parsed.query ?? ""));
+            } catch {
+              dispatch(setSearchQuery(""));
+            }
+            setRoute("all");
+          }}
           onChanged={() => dispatch(bumpRefresh())}
         />
       );

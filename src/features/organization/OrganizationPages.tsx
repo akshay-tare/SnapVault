@@ -1,7 +1,14 @@
-import { useState } from "react";
-import { FolderKanban, Plus, Tag, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FolderKanban, Plus, Sparkles, Tag, Trash2 } from "lucide-react";
 import { ipcClient } from "@/shared/ipc/client";
 import type { CategoryDto, CollectionDto, TagDto } from "@/shared/ipc/types";
+
+interface SmartCollection {
+  id: string;
+  name: string;
+  filterJson: string;
+  createdAt: number;
+}
 
 export function CategoriesPage({
   categories,
@@ -78,14 +85,31 @@ export function TagsPage({
 export function CollectionsPage({
   collections,
   onSelectCollection,
+  onApplySmartFilter,
   onChanged,
 }: {
   collections: CollectionDto[];
   onSelectCollection: (id: string) => void;
+  onApplySmartFilter?: (filterJson: string) => void;
   onChanged: () => void;
 }) {
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
+  const [smartCollections, setSmartCollections] = useState<SmartCollection[]>([]);
+  const [smartName, setSmartName] = useState("");
+  const [smartQuery, setSmartQuery] = useState("");
+
+  const loadSmart = async () => {
+    try {
+      setSmartCollections(await ipcClient.listSmartCollections());
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    void loadSmart();
+  }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +118,21 @@ export function CollectionsPage({
     setName("");
     setDesc("");
     onChanged();
+  };
+
+  const handleCreateSmart = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!smartName.trim()) return;
+    const filterJson = JSON.stringify({ query: smartQuery.trim() });
+    await ipcClient.createSmartCollection(smartName.trim(), filterJson);
+    setSmartName("");
+    setSmartQuery("");
+    await loadSmart();
+  };
+
+  const handleDeleteSmart = async (id: string) => {
+    await ipcClient.deleteSmartCollection(id);
+    await loadSmart();
   };
 
   const handleDelete = async (id: string) => {
@@ -171,6 +210,80 @@ export function CollectionsPage({
           ))}
         </div>
       )}
+
+      <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
+        <div className="mb-1 flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-[var(--primary)]" />
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">Smart collections</h2>
+        </div>
+        <p className="mb-4 text-xs text-[var(--text-secondary)]">
+          Saved dynamic keyword views that update automatically as new screenshots are imported.
+        </p>
+
+        <form onSubmit={(e) => void handleCreateSmart(e)} className="mb-4 flex max-w-xl gap-2">
+          <input
+            type="text"
+            value={smartName}
+            onChange={(e) => setSmartName(e.target.value)}
+            placeholder="Smart view name..."
+            className="h-9 flex-1 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-sm"
+          />
+          <input
+            type="text"
+            value={smartQuery}
+            onChange={(e) => setSmartQuery(e.target.value)}
+            placeholder="Keyword filter (e.g. invoice)"
+            className="h-9 flex-1 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-sm"
+          />
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--primary)] bg-[var(--selected-bg)] px-3 text-sm font-medium text-[var(--primary)] hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            Save
+          </button>
+        </form>
+
+        {smartCollections.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {smartCollections.map((sc) => {
+              let queryLabel = "";
+              try {
+                queryLabel = (JSON.parse(sc.filterJson) as { query?: string }).query ?? "";
+              } catch {
+                queryLabel = "";
+              }
+              return (
+                <div
+                  key={sc.id}
+                  className="flex items-start justify-between rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onApplySmartFilter?.(sc.filterJson)}
+                    className="flex-1 text-left"
+                  >
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">
+                      {sc.name}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      {queryLabel ? `Matches "${queryLabel}"` : "All live screenshots"}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteSmart(sc.id)}
+                    aria-label={`Delete smart collection ${sc.name}`}
+                    className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
