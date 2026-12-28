@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::contracts::{AppError, AppResult};
 use crate::infrastructure::database::now_unix_ms;
 use crate::infrastructure::filesystem::{cleanup_staging, commit_blob, stage_and_hash, LibraryPaths};
-use crate::infrastructure::imaging::{generate_thumbnail, inspect_image};
+use crate::infrastructure::imaging::inspect_image;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,8 +29,6 @@ pub struct ImportBatchResult {
     pub failed: usize,
     pub outcomes: Vec<ImportItemOutcome>,
 }
-
-const THUMB_SIZE_PX: u32 = 512;
 
 pub fn collect_image_paths(inputs: &[String]) -> Vec<PathBuf> {
     let mut out = Vec::new();
@@ -106,6 +104,27 @@ pub fn import_files(
                 error_message: Some("Skipped file inside the managed library folder.".to_string()),
             });
             continue;
+        }
+
+        // For watched folder scans, skip exact source paths already imported before
+        if source_kind == "watched_folder" {
+            let already_seen: bool = conn
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM import_sources WHERE source_path = ?1 AND outcome IN ('accepted', 'duplicate'))",
+                    params![src_str],
+                    |r| r.get(0),
+                )
+                .unwrap_or(false);
+            if already_seen {
+                skipped += 1;
+                outcomes.push(ImportItemOutcome {
+                    source_path: src_str,
+                    outcome: "skipped".to_string(),
+                    screenshot_id: None,
+                    error_message: None,
+                });
+                continue;
+            }
         }
 
         let res = import_single_file(conn, paths, &batch_id, &src, now);
@@ -193,14 +212,7 @@ fn import_single_file(
         return Err(err);
     }
 
-    // 4. Generate rebuildable thumbnail best-effort (never fail import on thumb failure)
-    if let (Ok(blob_abs), Ok(thumb_abs)) = (
-        paths.blob_abs_path(&staged.hash),
-        paths.thumbnail_abs_path(&staged.hash, THUMB_SIZE_PX),
-    ) {
-        let _ = generate_thumbnail(&blob_abs, &thumb_abs, THUMB_SIZE_PX);
-    }
-
+    // 4. Commit blob, logical screenshot, initial OCR status, category, and provenance atomically
     let filename = source
         .file_name()
         .and_then(|n| n.to_str())
@@ -209,7 +221,6 @@ fn import_single_file(
     let src_str = source.to_string_lossy().to_string();
     let screenshot_id = Uuid::new_v4().to_string();
 
-    // 5. Commit blob, logical screenshot, initial OCR status, category, and provenance atomically
     let tx = conn.transaction()?;
 
     let existing_live_count: i64 = tx.query_row(
@@ -247,7 +258,7 @@ fn import_single_file(
         params![screenshot_id, cat_id, reason, now],
     )?;
 
-    // Mark OCR as unavailable if Tesseract isn't wired yet, or queued otherwise
+    // Mark OCR as unavailable if Tesseract isn't installed yet
     tx.execute(
         "INSERT INTO ocr_results (screenshot_id, language, status) VALUES (?1, 'eng', 'unavailable')",
         params![screenshot_id],
@@ -258,52 +269,23 @@ fn import_single_file(
 
     tx.commit()?;
 
-    // 6. Record durable stage jobs and run best-effort local QR decode & FTS5 sync
-    let job_qr = crate::features::jobs::enqueue_job(
+    // 5. Queue derived stages and sync FTS5 index quickly without blocking bulk import.
+    // Heavy thumbnail/QR/OCR decoding runs lazily on demand (get_image_data_url / rescan_qr / retry_ocr)
+    // so large folders (hundreds/thousands of screenshots) appear in the library immediately.
+    let _ = crate::features::jobs::enqueue_job(
+        conn,
+        Some(&screenshot_id),
+        "thumbnail",
+        &format!("thumb:{}:512", staged.hash),
+        40,
+    );
+    let _ = crate::features::jobs::enqueue_job(
         conn,
         Some(&screenshot_id),
         "decode_qr",
         &format!("qr:{screenshot_id}:v1"),
         50,
-    )?;
-    if let Ok(blob_abs) = paths.blob_abs_path(&staged.hash) {
-        match crate::features::qr::decode_and_store_qr(conn, &screenshot_id, &blob_abs) {
-            Ok(_) => {
-                let _ = crate::features::jobs::mark_job_state(conn, &job_qr, "succeeded", None);
-            }
-            Err(_) => {
-                let _ = crate::features::jobs::mark_job_state(
-                    conn,
-                    &job_qr,
-                    "failed",
-                    Some("QR_DECODE_FAILED"),
-                );
-            }
-        }
-        if crate::features::ocr::is_tesseract_available() {
-            let job_ocr = crate::features::jobs::enqueue_job(
-                conn,
-                Some(&screenshot_id),
-                "recognize_text",
-                &format!("ocr:{screenshot_id}:eng:v1"),
-                60,
-            )?;
-            match crate::features::ocr::run_local_ocr(conn, &screenshot_id, &blob_abs, "eng") {
-                Ok(_) => {
-                    let _ =
-                        crate::features::jobs::mark_job_state(conn, &job_ocr, "succeeded", None);
-                }
-                Err(_) => {
-                    let _ = crate::features::jobs::mark_job_state(
-                        conn,
-                        &job_ocr,
-                        "failed",
-                        Some("OCR_FAILED"),
-                    );
-                }
-            }
-        }
-    }
+    );
     let _ = crate::features::search::sync_screenshot_index(conn, &screenshot_id);
 
     Ok((screenshot_id, is_duplicate))

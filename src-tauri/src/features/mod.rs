@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod duplicates;
 pub mod imports;
 pub mod jobs;

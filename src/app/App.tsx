@@ -100,6 +100,8 @@ export function App() {
   const [counts, setCounts] = useState<LibraryCounts>(EMPTY_COUNTS);
   const [items, setItems] = useState<ScreenshotSummary[]>([]);
   const [total, setTotal] = useState(0);
+  const [pageOffset, setPageOffset] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadingList, setLoadingList] = useState(false);
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [tags, setTags] = useState<TagDto[]>([]);
@@ -144,6 +146,7 @@ export function App() {
         libraryId: null,
         libraryPath: null,
         suggestedLibraryPath: "",
+        suggestedScreenshotsFolder: null,
         schemaVersion: 5,
         ocrAvailable: false,
       });
@@ -160,6 +163,7 @@ export function App() {
           libraryId: null,
           libraryPath: null,
           suggestedLibraryPath: "",
+          suggestedScreenshotsFolder: null,
           schemaVersion: 5,
           ocrAvailable: false,
         }),
@@ -271,6 +275,7 @@ export function App() {
           if (!cancelled) {
             setItems(res.items);
             setTotal(res.total);
+            setPageOffset(res.items.length);
           }
         })
         .catch(() => {
@@ -301,6 +306,35 @@ export function App() {
     sortDir,
     refreshToken,
   ]);
+
+  const handleLoadMore = async () => {
+    if (!appState?.initialized || !isTauriRuntime() || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await ipcClient.listScreenshots({
+        query: searchQuery || undefined,
+        favoritesOnly: route === "favorites" || undefined,
+        onlyTrashed: route === "trash" || undefined,
+        categoryId: activeCategoryId || undefined,
+        tagId: activeTagId || undefined,
+        collectionId: activeCollectionId || undefined,
+        format: activeFormat || undefined,
+        sortBy,
+        sortDir,
+        limit: 100,
+        offset: pageOffset,
+      });
+      setItems((prev) => {
+        const seen = new Set(prev.map((i) => i.id));
+        const next = res.items.filter((i) => !seen.has(i.id));
+        return [...prev, ...next];
+      });
+      setTotal(res.total);
+      setPageOffset((prev) => prev + res.items.length);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -348,6 +382,7 @@ export function App() {
     return (
       <OnboardingPage
         suggestedPath={appState?.suggestedLibraryPath ?? ""}
+        suggestedScreenshotsFolder={appState?.suggestedScreenshotsFolder ?? null}
         onInitialized={(next) => setAppState(next)}
       />
     );
@@ -474,6 +509,9 @@ export function App() {
         items={items}
         total={total}
         loading={loadingList}
+        loadingMore={loadingMore}
+        hasMore={items.length < total}
+        onLoadMore={() => void handleLoadMore()}
         isTrash={route === "trash"}
         emptyTitle={meta.emptyTitle}
         emptyDescription={meta.emptyDesc}

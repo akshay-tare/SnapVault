@@ -7,11 +7,19 @@ import type { AppStateDto } from "@/shared/ipc/types";
 
 interface OnboardingPageProps {
   suggestedPath?: string;
+  suggestedScreenshotsFolder?: string | null;
   onInitialized: (state: AppStateDto) => void;
 }
 
-export function OnboardingPage({ suggestedPath = "", onInitialized }: OnboardingPageProps) {
+export function OnboardingPage({
+  suggestedPath = "",
+  suggestedScreenshotsFolder = null,
+  onInitialized,
+}: OnboardingPageProps) {
   const [selectedPath, setSelectedPath] = useState(suggestedPath);
+  const [watchDefaultScreenshots, setWatchDefaultScreenshots] = useState(
+    Boolean(suggestedScreenshotsFolder),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +53,19 @@ export function OnboardingPage({ suggestedPath = "", onInitialized }: Onboarding
     setError(null);
     try {
       const next = await ipcClient.initializeLibrary(trimmed, true);
+      if (watchDefaultScreenshots && suggestedScreenshotsFolder) {
+        try {
+          const added = (await ipcClient.addWatchFolder(
+            suggestedScreenshotsFolder,
+            true,
+          )) as { id?: string };
+          if (added?.id) {
+            await ipcClient.rescanWatchFolder(added.id);
+          }
+        } catch {
+          // Non-blocking: user can still manage watch folders in Settings
+        }
+      }
       onInitialized(next);
     } catch (err) {
       const msg =
@@ -101,6 +122,29 @@ export function OnboardingPage({ suggestedPath = "", onInitialized }: Onboarding
             </button>
           </div>
         </div>
+
+        {suggestedScreenshotsFolder && (
+          <label className="mb-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-3 text-xs">
+            <input
+              type="checkbox"
+              checked={watchDefaultScreenshots}
+              onChange={(e) => setWatchDefaultScreenshots(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+            />
+            <span className="min-w-0">
+              <span className="block font-medium text-[var(--text-primary)]">
+                Watch default screenshots folder
+              </span>
+              <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--text-secondary)]">
+                {suggestedScreenshotsFolder}
+              </span>
+              <span className="mt-0.5 block text-[11px] text-[var(--text-muted)]">
+                New screenshots saved here will be copied into SnapVault automatically. Originals
+                remain untouched.
+              </span>
+            </span>
+          </label>
+        )}
 
         <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] p-3 text-xs text-[var(--text-secondary)]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" />

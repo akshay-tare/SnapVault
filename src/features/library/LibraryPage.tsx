@@ -23,6 +23,9 @@ interface LibraryPageProps {
   items: ScreenshotSummary[];
   total: number;
   loading: boolean;
+  loadingMore?: boolean;
+  hasMore?: boolean;
+  onLoadMore?: () => void;
   isTrash?: boolean;
   emptyTitle: string;
   emptyDescription: string;
@@ -38,6 +41,9 @@ export function LibraryPage({
   items,
   total,
   loading,
+  loadingMore = false,
+  hasMore = false,
+  onLoadMore,
   isTrash = false,
   emptyTitle,
   emptyDescription,
@@ -564,6 +570,22 @@ export function LibraryPage({
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {hasMore && onLoadMore && !loading && (
+          <div className="mt-6 flex flex-col items-center gap-2 pb-4">
+            <span className="tabular text-xs text-[var(--text-muted)]">
+              Showing {items.length} of {total}
+            </span>
+            <button
+              type="button"
+              disabled={loadingMore}
+              onClick={onLoadMore}
+              className="inline-flex h-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--canvas)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
+            >
+              {loadingMore ? "Loading…" : "Load more"}
+            </button>
           </div>
         )}
       </div>

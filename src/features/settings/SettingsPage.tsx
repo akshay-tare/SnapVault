@@ -77,6 +77,27 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
     }
   };
 
+  const handleAddDefaultScreenshotsFolder = async () => {
+    const target = appState.suggestedScreenshotsFolder;
+    if (!target) return;
+    try {
+      const added = (await ipcClient.addWatchFolder(target, true)) as { id?: string };
+      if (added?.id) {
+        const res = await ipcClient.rescanWatchFolder(added.id);
+        flash(`Watching Screenshots folder (${res.accepted} imported, ${res.duplicates} duplicate)`);
+      } else {
+        flash("Watching default Screenshots folder");
+      }
+      await load();
+    } catch {
+      flash("Could not add default Screenshots folder.");
+    }
+  };
+
+  const defaultAlreadyWatched =
+    Boolean(appState.suggestedScreenshotsFolder) &&
+    folders.some((f) => f.rootPath === appState.suggestedScreenshotsFolder);
+
   const handleRescan = async (id: string) => {
     const res = await ipcClient.rescanWatchFolder(id);
     flash(`Scan complete: ${res.accepted} imported, ${res.duplicates} duplicate`);
@@ -98,6 +119,52 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
   const handleRebuildIndex = async () => {
     const count = await ipcClient.rebuildSearchIndex();
     flash(`Rebuilt search index for ${count} screenshot(s)`);
+  };
+
+  const handleCreateBackup = async () => {
+    if (!isTauriRuntime()) return;
+    const picked = await open({
+      directory: true,
+      multiple: false,
+      title: "Choose Backup Destination Folder",
+    });
+    if (typeof picked !== "string" || !picked.trim()) return;
+    try {
+      const res = await ipcClient.createBackup(picked);
+      flash(
+        `Backup verified: ${res.screenshotCount} screenshot(s), ${formatFileSize(res.totalBytes)}`,
+      );
+    } catch {
+      flash("Backup failed (destination must be outside your active library).");
+    }
+  };
+
+  const handleRestoreBackup = async () => {
+    if (!isTauriRuntime()) return;
+    const backupDir = await open({
+      directory: true,
+      multiple: false,
+      title: "Select SnapVault Backup Folder",
+    });
+    if (typeof backupDir !== "string" || !backupDir.trim()) return;
+    try {
+      const info = await ipcClient.validateBackup(backupDir);
+      const proceed = window.confirm(
+        `Valid backup found (${info.screenshotCount} screenshots, ${formatFileSize(info.totalBytes)}). Choose an empty folder to restore into? Your current library will be retained.`,
+      );
+      if (!proceed) return;
+      const targetDir = await open({
+        directory: true,
+        multiple: false,
+        title: "Choose Empty Folder for Restored Library",
+      });
+      if (typeof targetDir !== "string" || !targetDir.trim()) return;
+      await ipcClient.restoreBackup(backupDir, targetDir);
+      flash("Backup restored and switched to the restored library.");
+      await load();
+    } catch {
+      flash("Backup validation or restore failed. Current library is unchanged.");
+    }
   };
 
   const themes: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
@@ -145,16 +212,28 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
         </section>
 
         <section className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4">
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">Watched folders</h2>
-            <button
-              type="button"
-              onClick={() => void handleAddFolder()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-            >
-              <FolderPlus className="h-3.5 w-3.5" />
-              Add folder
-            </button>
+            <div className="flex items-center gap-2">
+              {appState.suggestedScreenshotsFolder && !defaultAlreadyWatched && (
+                <button
+                  type="button"
+                  onClick={() => void handleAddDefaultScreenshotsFolder()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--selected-bg)] px-2.5 text-xs font-medium text-[var(--primary)] hover:opacity-90"
+                >
+                  <FolderPlus className="h-3.5 w-3.5" />
+                  Watch Screenshots
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void handleAddFolder()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+              >
+                <FolderPlus className="h-3.5 w-3.5" />
+                Add folder
+              </button>
+            </div>
           </div>
           {folders.length === 0 ? (
             <p className="text-xs text-[var(--text-secondary)]">
@@ -233,6 +312,32 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
               className="h-8 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
             >
               Rebuild search index
+            </button>
+          </div>
+        </section>
+
+        <section className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4">
+          <h2 className="mb-1 text-sm font-semibold text-[var(--text-primary)]">
+            Backup & restore
+          </h2>
+          <p className="mb-3 text-xs text-[var(--text-secondary)]">
+            Create a SHA-256 verified snapshot outside your active library, or restore into a fresh
+            folder while keeping your current library recoverable.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCreateBackup()}
+              className="h-8 rounded-md bg-[var(--primary)] px-3 text-xs font-medium text-[var(--primary-fg)] hover:bg-[var(--primary-hover)]"
+            >
+              Create backup
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleRestoreBackup()}
+              className="h-8 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+            >
+              Restore from backup
             </button>
           </div>
         </section>

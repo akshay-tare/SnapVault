@@ -3,6 +3,7 @@ export interface AppStateDto {
   libraryId: string | null;
   libraryPath: string | null;
   suggestedLibraryPath: string;
+  suggestedScreenshotsFolder: string | null;
   schemaVersion: number;
   ocrAvailable: boolean;
 }

@@ -166,4 +166,27 @@ export const ipcClient = {
   retryJob: (jobId: string) => invoke<void>("retry_job", { jobId }),
 
   cancelJob: (jobId: string) => invoke<void>("cancel_job", { jobId }),
+
+  createBackup: (destDir: string) =>
+    invoke<{
+      backupPath: string;
+      screenshotCount: number;
+      blobCount: number;
+      totalBytes: number;
+    }>("create_backup", { destDir }),
+
+  validateBackup: (backupDir: string) =>
+    invoke<{
+      valid: boolean;
+      backupPath: string;
+      libraryId: string;
+      schemaVersion: number;
+      createdAt: number;
+      screenshotCount: number;
+      blobCount: number;
+      totalBytes: number;
+    }>("validate_backup", { backupDir }),
+
+  restoreBackup: (backupDir: string, targetDir: string) =>
+    invoke<AppStateDto>("restore_backup", { backupDir, targetDir }),
 };

@@ -139,3 +139,51 @@ fn migrations_import_duplicates_trash_and_organization() {
     assert!(img_a.exists());
     assert!(img_b.exists());
 }
+
+#[test]
+fn backup_verify_corrupt_reject_and_staged_restore() {
+    use snapvault_lib::features::backup::{create_backup, restore_backup_to_dir, validate_backup};
+
+    let tmp = TempDir::new().expect("tempdir");
+    let lib_root = tmp.path().join("library");
+    let src_dir = tmp.path().join("sources");
+    let backup_parent = tmp.path().join("backups");
+    let restore_root = tmp.path().join("restored");
+    std::fs::create_dir_all(&src_dir).unwrap();
+    std::fs::create_dir_all(&backup_parent).unwrap();
+
+    let img = src_dir.join("sample_backup.png");
+    create_test_png(&img, 10, 180, 90);
+
+    let mut lib = open_library(&lib_root, true).expect("open library");
+    import_files(
+        &mut lib.conn,
+        &lib.paths,
+        &[img.to_string_lossy().to_string()],
+        "manual",
+    )
+    .expect("import");
+
+    // Must reject backup destination inside active library
+    assert!(create_backup(&lib.conn, &lib.id, &lib.paths, &lib_root).is_err());
+
+    // Create & validate backup
+    let res = create_backup(&lib.conn, &lib.id, &lib.paths, &backup_parent).expect("backup");
+    let backup_dir = std::path::PathBuf::from(&res.backup_path);
+    let (_, validation) = validate_backup(&backup_dir).expect("validate");
+    assert!(validation.valid);
+    assert_eq!(validation.screenshot_count, 1);
+    assert_eq!(validation.blob_count, 1);
+
+    // Restore to fresh directory
+    restore_backup_to_dir(&backup_dir, &restore_root).expect("restore");
+    let restored_lib = open_library(&restore_root, false).expect("open restored");
+    let restored_list = list_screenshots(&restored_lib.conn, &ListFilter::default()).unwrap();
+    assert_eq!(restored_list.total, 1);
+    assert_eq!(restored_list.items[0].display_name, "sample_backup.png");
+
+    // Corrupt DB file inside backup and confirm validation rejects it
+    let db_in_backup = backup_dir.join("database").join("library.sqlite");
+    std::fs::write(&db_in_backup, b"corrupted").unwrap();
+    assert!(validate_backup(&backup_dir).is_err());
+}

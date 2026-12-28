@@ -24,6 +24,7 @@ pub struct AppStateDto {
     pub library_id: Option<String>,
     pub library_path: Option<String>,
     pub suggested_library_path: String,
+    pub suggested_screenshots_folder: Option<String>,
     pub schema_version: i64,
     pub ocr_available: bool,
 }
@@ -44,6 +45,13 @@ fn default_library_path() -> String {
         .unwrap_or_default()
 }
 
+fn default_screenshots_folder() -> Option<String> {
+    let user_dirs = directories::UserDirs::new()?;
+    let pics = user_dirs.picture_dir()?;
+    let screenshots = pics.join("Screenshots");
+    Some(screenshots.to_string_lossy().to_string())
+}
+
 #[tauri::command]
 pub fn get_app_state(state: State<'_, AppState>) -> AppResult<AppStateDto> {
     let guard = state
@@ -51,12 +59,14 @@ pub fn get_app_state(state: State<'_, AppState>) -> AppResult<AppStateDto> {
         .lock()
         .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
     let suggested_library_path = default_library_path();
+    let suggested_screenshots_folder = default_screenshots_folder();
     match guard.as_ref() {
         Some(lib) => Ok(AppStateDto {
             initialized: true,
             library_id: Some(lib.id.clone()),
             library_path: Some(lib.paths.root.to_string_lossy().to_string()),
             suggested_library_path,
+            suggested_screenshots_folder,
             schema_version: CURRENT_SCHEMA_VERSION,
             ocr_available: crate::features::ocr::is_tesseract_available(),
         }),
@@ -65,6 +75,7 @@ pub fn get_app_state(state: State<'_, AppState>) -> AppResult<AppStateDto> {
             library_id: None,
             library_path: None,
             suggested_library_path,
+            suggested_screenshots_folder,
             schema_version: CURRENT_SCHEMA_VERSION,
             ocr_available: crate::features::ocr::is_tesseract_available(),
         }),
@@ -94,6 +105,7 @@ pub fn initialize_library(
         library_id: Some(lib.id.clone()),
         library_path: Some(lib.paths.root.to_string_lossy().to_string()),
         suggested_library_path: default_library_path(),
+        suggested_screenshots_folder: default_screenshots_folder(),
         schema_version: CURRENT_SCHEMA_VERSION,
         ocr_available: crate::features::ocr::is_tesseract_available(),
     };
@@ -692,4 +704,60 @@ pub fn cancel_job(state: State<'_, AppState>, job_id: String) -> AppResult<()> {
         .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
     let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
     crate::features::jobs::cancel_job(&lib.conn, &job_id)
+}
+
+#[tauri::command]
+pub fn create_backup(
+    state: State<'_, AppState>,
+    dest_dir: String,
+) -> AppResult<crate::features::backup::BackupResultDto> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    let dest = PathBuf::from(dest_dir.trim());
+    crate::features::backup::create_backup(&lib.conn, &lib.id, &lib.paths, &dest)
+}
+
+#[tauri::command]
+pub fn validate_backup(
+    backup_dir: String,
+) -> AppResult<crate::features::backup::BackupValidationDto> {
+    let (_, dto) = crate::features::backup::validate_backup(&PathBuf::from(backup_dir.trim()))?;
+    Ok(dto)
+}
+
+#[tauri::command]
+pub fn restore_backup(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    backup_dir: String,
+    target_dir: String,
+) -> AppResult<AppStateDto> {
+    let restored_path = crate::features::backup::restore_backup_to_dir(
+        &PathBuf::from(backup_dir.trim()),
+        &PathBuf::from(target_dir.trim()),
+    )?;
+    let lib = open_library(&restored_path, false)?;
+    let dto = AppStateDto {
+        initialized: true,
+        library_id: Some(lib.id.clone()),
+        library_path: Some(lib.paths.root.to_string_lossy().to_string()),
+        suggested_library_path: default_library_path(),
+        suggested_screenshots_folder: default_screenshots_folder(),
+        schema_version: CURRENT_SCHEMA_VERSION,
+        ocr_available: crate::features::ocr::is_tesseract_available(),
+    };
+    save_bootstrap(&BootstrapConfig {
+        library_id: lib.id.clone(),
+        library_path: lib.paths.root.to_string_lossy().to_string(),
+    })?;
+    let mut guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    *guard = Some(lib);
+    let _ = app.emit("library:changed", &dto.library_id);
+    Ok(dto)
 }
