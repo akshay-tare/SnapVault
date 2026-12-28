@@ -18,9 +18,23 @@ SnapVault uses **built-in offline text recognition (OCR)** to turn your cluttere
   <a href="https://buymeacoffee.com/akshaytare"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=000000" /></a>
 </p>
 
-[User Guide](docs/USER_GUIDE.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Why SnapVault](#-why-snapvault) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
+[Download](#-download) · [Website](https://akshay-tare.github.io/SnapVault/) · [User Guide](docs/USER_GUIDE.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Features](#-features) · [Shortcuts](#-keyboard-shortcuts) · [Privacy](#-privacy-by-design) · [Build from Source](#-for-developers)
 
 </div>
+
+---
+
+## ⬇️ Download
+
+Grab the latest release (**v0.1.0**) for your computer — 100% free and offline.
+
+| Platform | Architecture | Recommended | Alternative |
+| :--- | :--- | :--- | :--- |
+| **Windows** | 64-bit (`x64`) | [⬇️ **SnapVault-Setup.exe**](https://github.com/akshay-tare/SnapVault/releases/download/v0.1.0/SnapVault_0.1.0_x64-setup.exe) *(includes offline OCR)* | [`.msi` installer](https://github.com/akshay-tare/SnapVault/releases/download/v0.1.0/SnapVault_0.1.0_x64_en-US.msi) |
+| **macOS** | Apple Silicon (`M1–M4`) | [⬇️ **SnapVault-arm64.dmg**](https://github.com/akshay-tare/SnapVault/releases/download/v0.1.0/SnapVault_0.1.0_aarch64.dmg) | — |
+| **Linux** | 64-bit (`x64`) | [⬇️ **SnapVault.AppImage**](https://github.com/akshay-tare/SnapVault/releases/download/v0.1.0/SnapVault_0.1.0_amd64.AppImage) | [`.deb`](https://github.com/akshay-tare/SnapVault/releases/download/v0.1.0/SnapVault_0.1.0_amd64.deb) · [`.rpm`](https://github.com/akshay-tare/SnapVault/releases/download/v0.1.0/SnapVault-0.1.0-1.x86_64.rpm) |
+
+> See all releases and install notes on the **[GitHub Releases page →](https://github.com/akshay-tare/SnapVault/releases/tag/v0.1.0)** *(macOS Intel builds are coming in a follow-up release).*
 
 ---
 

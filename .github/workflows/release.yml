@@ -29,7 +29,7 @@ jobs:
             platform: macos-latest
             args: "--target aarch64-apple-darwin"
           - label: macOS (Intel)
-            platform: macos-13
+            platform: macos-latest
             args: "--target x86_64-apple-darwin"
           - label: Linux (x64)
             platform: ubuntu-22.04
@@ -61,7 +61,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || matrix.platform == 'macos-13' && 'x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.args == '--target aarch64-apple-darwin' && 'aarch64-apple-darwin' || matrix.args == '--target x86_64-apple-darwin' && 'x86_64-apple-darwin' || '' }}
 
       - uses: Swatinem/rust-cache@v2
         with:
