@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   FileText,
+  Maximize2,
   RefreshCw,
   Sparkles,
   Square,
@@ -37,11 +38,13 @@ export function ExtractedTextPage({
   ocrProgress,
   onChanged,
   onNotify,
+  onOpenPreview,
 }: {
   refreshToken: number;
   ocrProgress: OcrProgressState;
   onChanged: () => void;
   onNotify: (msg: string) => void;
+  onOpenPreview?: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "extracted" | "failed">("all");
   const [items, setItems] = useState<ExtractedTextItem[]>([]);
@@ -375,17 +378,33 @@ export function ExtractedTextPage({
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                 {/* Image preview */}
                 <div className="flex flex-col">
-                  <h3 className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                    Screenshot preview
-                  </h3>
-                  <div className="flex h-[360px] w-full items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+                      Screenshot preview
+                    </h3>
+                    {onOpenPreview && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenPreview(active.screenshotId)}
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[var(--primary)] hover:bg-[var(--selected-bg)]"
+                      >
+                        <Maximize2 className="h-3 w-3" /> Full screen
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenPreview?.(active.screenshotId)}
+                    title="Click to open full screen preview"
+                    className="flex h-[360px] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 transition hover:border-[var(--primary)]"
+                  >
                     <ScreenshotImage
                       id={active.screenshotId}
                       alt={active.displayName}
                       variant="original"
                       className="max-h-full max-w-full rounded object-contain"
                     />
-                  </div>
+                  </button>
                 </div>
 
                 {/* Text & correction */}

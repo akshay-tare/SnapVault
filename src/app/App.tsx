@@ -528,6 +528,7 @@ export function App() {
           ocrProgress={ocrProgress}
           onChanged={() => dispatch(bumpRefresh())}
           onNotify={showToast}
+          onOpenPreview={(id) => setPreviewId(id)}
         />
       );
     }
