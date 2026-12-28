@@ -1,0 +1,9 @@
+pub mod duplicates;
+pub mod imports;
+pub mod library;
+pub mod ocr;
+pub mod organization;
+pub mod qr;
+pub mod search;
+pub mod storage;
+pub mod watched_folders;

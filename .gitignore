@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+src-tauri/target/
+
+# Test & coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local / OS / IDE
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.local
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Runtime data (never commit user screenshots or DBs)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.bak
+
+# Private reference documents (pushed separately to SnapVaultDocs)
+References/

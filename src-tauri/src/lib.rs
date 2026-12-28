@@ -1,0 +1,56 @@
+pub mod app;
+pub mod commands;
+pub mod contracts;
+pub mod features;
+pub mod infrastructure;
+
+use app::bootstrap::try_open_configured_library;
+use app::state::AppState;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let initial_library = try_open_configured_library();
+    let app_state = AppState::new(initial_library);
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(app_state)
+        .invoke_handler(tauri::generate_handler![
+            commands::get_app_state,
+            commands::initialize_library,
+            commands::list_screenshots,
+            commands::get_screenshot,
+            commands::get_library_counts,
+            commands::get_image_data_url,
+            commands::start_import,
+            commands::set_favorite,
+            commands::update_note,
+            commands::move_to_trash,
+            commands::restore_from_trash,
+            commands::list_categories,
+            commands::set_category,
+            commands::list_tags,
+            commands::add_tag,
+            commands::remove_tag,
+            commands::list_collections,
+            commands::create_collection,
+            commands::delete_collection,
+            commands::add_to_collection,
+            commands::list_duplicate_groups,
+            commands::purge_items,
+            commands::retry_ocr,
+            commands::save_text_correction,
+            commands::rescan_qr,
+            commands::export_screenshot,
+            commands::export_extracted_text,
+            commands::rebuild_search_index,
+            commands::list_watch_folders,
+            commands::add_watch_folder,
+            commands::remove_watch_folder,
+            commands::rescan_watch_folder,
+            commands::get_storage_usage,
+            commands::clear_thumbnail_cache,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running SnapVault desktop application");
+}
