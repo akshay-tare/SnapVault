@@ -11,6 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { setTheme, useAppDispatch, useAppSelector, type ThemeMode } from "@/app/store/store";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
 import type { AppStateDto } from "@/shared/ipc/types";
 import { formatFileSize } from "@/shared/lib/format";
@@ -46,6 +47,11 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
   const [usage, setUsage] = useState<StorageUsage | null>(null);
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<{
+    backupDir: string;
+    screenshotCount: number;
+    totalBytes: number;
+  } | null>(null);
 
   const load = async () => {
     if (!isTauriRuntime()) return;
@@ -161,10 +167,21 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
     if (typeof backupDir !== "string" || !backupDir.trim()) return;
     try {
       const info = await ipcClient.validateBackup(backupDir);
-      const proceed = window.confirm(
-        `Valid backup found (${info.screenshotCount} screenshots, ${formatFileSize(info.totalBytes)}). Choose an empty folder to restore into? Your current library will be retained.`,
-      );
-      if (!proceed) return;
+      setPendingRestore({
+        backupDir,
+        screenshotCount: info.screenshotCount,
+        totalBytes: info.totalBytes,
+      });
+    } catch {
+      flash("Backup validation failed. Current library is unchanged.");
+    }
+  };
+
+  const confirmRestoreBackup = async () => {
+    if (!pendingRestore) return;
+    const { backupDir } = pendingRestore;
+    setPendingRestore(null);
+    try {
       const targetDir = await open({
         directory: true,
         multiple: false,
@@ -175,7 +192,7 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
       flash("Backup restored and switched to the restored library.");
       await load();
     } catch {
-      flash("Backup validation or restore failed. Current library is unchanged.");
+      flash("Restore failed. Current library is unchanged.");
     }
   };
 
@@ -440,6 +457,19 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
           </div>
         </section>
       </div>
+
+      <ConfirmDialog
+        open={pendingRestore !== null}
+        title="Restore validated backup?"
+        description={
+          pendingRestore
+            ? `Valid backup found (${pendingRestore.screenshotCount} screenshots, ${formatFileSize(pendingRestore.totalBytes)}). Choose an empty folder to restore into. Your current library will be retained.`
+            : ""
+        }
+        confirmLabel="Choose folder & restore"
+        onConfirm={() => void confirmRestoreBackup()}
+        onCancel={() => setPendingRestore(null)}
+      />
     </div>
   );
 }

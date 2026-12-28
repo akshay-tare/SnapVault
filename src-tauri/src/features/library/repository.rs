@@ -74,13 +74,20 @@ pub fn list_screenshots(conn: &Connection, filter: &ListFilter) -> AppResult<Lis
     if let Some(ref q) = filter.query {
         let trimmed = q.trim();
         if !trimmed.is_empty() {
-            let pattern = format!("%{}%", trimmed.to_lowercase());
-            where_clauses.push(
-                "(LOWER(s.filename) LIKE ? OR LOWER(s.note) LIKE ? OR LOWER(COALESCE(c.name, '')) LIKE ? OR EXISTS (SELECT 1 FROM ocr_results o2 WHERE o2.screenshot_id = s.id AND LOWER(COALESCE(o2.raw_text, '')) LIKE ?) OR EXISTS (SELECT 1 FROM text_corrections tc WHERE tc.screenshot_id = s.id AND LOWER(tc.corrected_text) LIKE ?) OR EXISTS (SELECT 1 FROM screenshot_tags st2 JOIN tags t2 ON t2.id = st2.tag_id WHERE st2.screenshot_id = s.id AND LOWER(t2.name) LIKE ?))"
-                    .to_string(),
-            );
-            for _ in 0..6 {
+            if let Some(fts_query) = crate::features::search::build_safe_fts_query(trimmed) {
+                where_clauses.push(
+                    "EXISTS (SELECT 1 FROM screenshot_search fts WHERE fts.screenshot_id = s.id AND screenshot_search MATCH ?)"
+                        .to_string(),
+                );
+                params_vec.push(fts_query.into());
+            } else {
+                let pattern = format!("%{}%", trimmed.to_lowercase());
+                where_clauses.push(
+                    "(LOWER(s.filename) LIKE ? OR LOWER(s.note) LIKE ?)"
+                        .to_string(),
+                );
                 params_vec.push(pattern.clone().into());
+                params_vec.push(pattern.into());
             }
         }
     }

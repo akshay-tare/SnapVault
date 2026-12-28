@@ -4,6 +4,8 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
   Camera,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   FileText,
@@ -19,6 +21,8 @@ import {
   Trash2,
   Upload,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   bumpRefresh,
@@ -108,6 +112,7 @@ export function App() {
   const [tags, setTags] = useState<TagDto[]>([]);
   const [collections, setCollections] = useState<CollectionDto[]>([]);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [previewZoom100, setPreviewZoom100] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [draggingFiles, setDraggingFiles] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -123,7 +128,7 @@ export function App() {
     document.documentElement.setAttribute("data-theme", resolved);
   }, [theme]);
 
-  // Global keyboard shortcuts (Ctrl+K / Escape)
+  // Global keyboard shortcuts (Ctrl+K / Escape / ArrowLeft / ArrowRight in preview)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -132,12 +137,22 @@ export function App() {
       } else if (e.key === "Escape") {
         if (previewId) {
           setPreviewId(null);
+          setPreviewZoom100(false);
+        }
+      } else if (previewId && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        const idx = items.findIndex((i) => i.id === previewId);
+        if (idx !== -1) {
+          const nextIdx = e.key === "ArrowRight" ? idx + 1 : idx - 1;
+          if (nextIdx >= 0 && nextIdx < items.length) {
+            setPreviewId(items[nextIdx].id);
+            setPreviewZoom100(false);
+          }
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [previewId]);
+  }, [previewId, items]);
 
   // Initial app state check
   useEffect(() => {
@@ -740,38 +755,107 @@ export function App() {
       )}
 
       {/* Fullscreen preview modal */}
-      {previewId && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Screenshot preview"
-          className="fixed inset-0 z-50 flex flex-col bg-black/85 p-4"
-          onClick={() => setPreviewId(null)}
-        >
-          <div className="mb-3 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setPreviewId(null)}
-              aria-label="Close preview"
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white/15 px-3 text-sm font-medium text-white hover:bg-white/25"
-            >
-              <X className="h-4 w-4" />
-              Close
-            </button>
-          </div>
+      {previewId && (() => {
+        const idx = items.findIndex((i) => i.id === previewId);
+        const hasPrev = idx > 0;
+        const hasNext = idx !== -1 && idx < items.length - 1;
+        const activeName = idx !== -1 ? items[idx].displayName : "Screenshot preview";
+        return (
           <div
-            className="flex min-h-0 flex-1 items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Screenshot preview"
+            className="fixed inset-0 z-50 flex flex-col bg-black/90 p-4 text-white"
+            onClick={() => {
+              setPreviewId(null);
+              setPreviewZoom100(false);
+            }}
           >
-            <ScreenshotImage
-              id={previewId}
-              alt="Screenshot preview"
-              variant="original"
-              className="max-h-full max-w-full rounded object-contain"
-            />
+            <div
+              className="mb-3 flex shrink-0 items-center justify-between gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span className="truncate text-sm font-medium">{activeName}</span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!hasPrev}
+                  onClick={() => {
+                    if (hasPrev) {
+                      setPreviewId(items[idx - 1].id);
+                      setPreviewZoom100(false);
+                    }
+                  }}
+                  aria-label="Previous screenshot"
+                  className="inline-flex h-9 items-center gap-1 rounded-md bg-white/15 px-3 text-xs font-medium hover:bg-white/25 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Prev
+                </button>
+                <button
+                  type="button"
+                  disabled={!hasNext}
+                  onClick={() => {
+                    if (hasNext) {
+                      setPreviewId(items[idx + 1].id);
+                      setPreviewZoom100(false);
+                    }
+                  }}
+                  aria-label="Next screenshot"
+                  className="inline-flex h-9 items-center gap-1 rounded-md bg-white/15 px-3 text-xs font-medium hover:bg-white/25 disabled:opacity-40"
+                >
+                  Next <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoom100((z) => !z)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white/15 px-3 text-xs font-medium hover:bg-white/25"
+                >
+                  {previewZoom100 ? (
+                    <>
+                      <ZoomOut className="h-4 w-4" /> Fit
+                    </>
+                  ) : (
+                    <>
+                      <ZoomIn className="h-4 w-4" /> 100%
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewId(null);
+                    setPreviewZoom100(false);
+                  }}
+                  aria-label="Close preview"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white/15 px-3 text-xs font-medium hover:bg-white/25"
+                >
+                  <X className="h-4 w-4" />
+                  Close
+                </button>
+              </div>
+            </div>
+            <div
+              className={`flex min-h-0 flex-1 ${
+                previewZoom100
+                  ? "items-start justify-start overflow-auto"
+                  : "items-center justify-center overflow-hidden"
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <ScreenshotImage
+                id={previewId}
+                alt={activeName}
+                variant="original"
+                className={
+                  previewZoom100
+                    ? "max-w-none rounded"
+                    : "max-h-full max-w-full rounded object-contain"
+                }
+              />
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Toast */}
       {toast && (
