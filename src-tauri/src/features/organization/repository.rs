@@ -131,6 +131,46 @@ pub fn remove_tag_from_screenshot(conn: &Connection, screenshot_id: &str, tag_id
     Ok(())
 }
 
+pub fn rename_tag(conn: &Connection, tag_id: &str, new_name: &str) -> AppResult<()> {
+    let trimmed = new_name.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::invalid_input("Tag name cannot be empty."));
+    }
+    let normalized = trimmed.to_lowercase();
+    let affected: Vec<String> = {
+        let mut stmt =
+            conn.prepare("SELECT screenshot_id FROM screenshot_tags WHERE tag_id = ?1")?;
+        let rows = stmt
+            .query_map(params![tag_id], |r| r.get(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        rows
+    };
+    conn.execute(
+        "UPDATE tags SET name = ?1, normalized_name = ?2 WHERE id = ?3",
+        params![trimmed, normalized, tag_id],
+    )?;
+    for sid in affected {
+        let _ = crate::features::search::sync_screenshot_index(conn, &sid);
+    }
+    Ok(())
+}
+
+pub fn delete_tag(conn: &Connection, tag_id: &str) -> AppResult<()> {
+    let affected: Vec<String> = {
+        let mut stmt =
+            conn.prepare("SELECT screenshot_id FROM screenshot_tags WHERE tag_id = ?1")?;
+        let rows = stmt
+            .query_map(params![tag_id], |r| r.get(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        rows
+    };
+    conn.execute("DELETE FROM tags WHERE id = ?1", params![tag_id])?;
+    for sid in affected {
+        let _ = crate::features::search::sync_screenshot_index(conn, &sid);
+    }
+    Ok(())
+}
+
 pub fn set_category(conn: &Connection, screenshot_id: &str, category_id: &str) -> AppResult<()> {
     let now = now_unix_ms();
     conn.execute(

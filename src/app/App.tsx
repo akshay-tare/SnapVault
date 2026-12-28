@@ -118,7 +118,7 @@ export function App() {
   const [collections, setCollections] = useState<CollectionDto[]>([]);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewZoom100, setPreviewZoom100] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; undoIds?: string[] } | null>(null);
   const [draggingFiles, setDraggingFiles] = useState(false);
   const [syncState, setSyncState] = useState<{
     active: boolean;
@@ -420,9 +420,9 @@ export function App() {
     setPage(1);
   }, [route, searchQuery, activeCategoryId, activeTagId, activeCollectionId, activeFormat, sortBy, sortDir]);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 3500);
+  const showToast = (msg: string, undoIds?: string[]) => {
+    setToast({ message: msg, undoIds });
+    window.setTimeout(() => setToast(null), undoIds ? 6000 : 3500);
   };
 
   const handleImport = async () => {
@@ -558,6 +558,8 @@ export function App() {
             dispatch(setActiveTagId(id));
             setRoute("all");
           }}
+          onChanged={() => dispatch(bumpRefresh())}
+          onNotify={showToast}
         />
       );
     }
@@ -944,9 +946,22 @@ export function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--canvas)] shadow-[var(--shadow-md)]"
+          className="fixed bottom-9 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--canvas)] shadow-[var(--shadow-md)]"
         >
-          {toast}
+          <span>{toast.message}</span>
+          {toast.undoIds && toast.undoIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const ids = toast.undoIds!;
+                setToast(null);
+                void ipcClient.restoreFromTrash(ids).then(() => dispatch(bumpRefresh()));
+              }}
+              className="rounded bg-white/20 px-2 py-0.5 text-[11px] font-semibold hover:bg-white/30"
+            >
+              Undo
+            </button>
+          )}
         </div>
       )}
     </div>

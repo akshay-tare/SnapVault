@@ -46,6 +46,7 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
   const [folders, setFolders] = useState<WatchFolder[]>([]);
   const [usage, setUsage] = useState<StorageUsage | null>(null);
   const [jobs, setJobs] = useState<JobItem[]>([]);
+  const [trashRetention, setTrashRetention] = useState<number>(30);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [scanningId, setScanningId] = useState<string | null>(null);
   const [pendingRestore, setPendingRestore] = useState<{
@@ -57,14 +58,16 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
   const load = async () => {
     if (!isTauriRuntime()) return;
     try {
-      const [wf, st, jb] = await Promise.all([
+      const [wf, st, jb, ret] = await Promise.all([
         ipcClient.listWatchFolders(),
         ipcClient.getStorageUsage(),
         ipcClient.listJobs(20),
+        ipcClient.getTrashRetentionDays(),
       ]);
       setFolders(wf);
       setUsage(st);
       setJobs(jb);
+      setTrashRetention(ret);
     } catch {
       // ignore transient errors
     }
@@ -338,6 +341,35 @@ export function SettingsPage({ appState }: { appState: AppStateDto }) {
                 <dd className="tabular text-[var(--text-primary)]">
                   {formatFileSize(usage.databaseBytes)}
                 </dd>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <label htmlFor="trash-retention" className="text-[var(--text-secondary)]">
+                  Keep deleted items in Trash
+                </label>
+                <select
+                  id="trash-retention"
+                  value={trashRetention}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    setTrashRetention(next);
+                    void ipcClient
+                      .setTrashRetentionDays(next)
+                      .then(() =>
+                        flash(
+                          next === 0
+                            ? "Items stay in Trash until you delete them"
+                            : `Trash retention set to ${next} days`,
+                        ),
+                      );
+                  }}
+                  className="h-7 rounded border border-[var(--border)] bg-[var(--canvas)] px-2 text-xs text-[var(--text-primary)]"
+                >
+                  <option value={0}>Keep forever</option>
+                  <option value={7}>7 days</option>
+                  <option value={14}>14 days</option>
+                  <option value={30}>30 days</option>
+                  <option value={90}>90 days</option>
+                </select>
               </div>
             </dl>
           )}

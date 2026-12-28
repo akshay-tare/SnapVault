@@ -16,7 +16,7 @@ interface DuplicatesPageProps {
   refreshToken: number;
   collections?: CollectionDto[];
   onChanged: () => void;
-  onNotify?: (msg: string) => void;
+  onNotify?: (msg: string, undoIds?: string[]) => void;
 }
 
 export function DuplicatesPage({
@@ -119,7 +119,7 @@ export function DuplicatesPage({
     const ids = Array.from(selectedIds);
     await ipcClient.moveToTrash(ids);
     setSelectedIds(new Set());
-    onNotify?.(`Moved ${ids.length} screenshot${ids.length === 1 ? "" : "s"} to Trash`);
+    onNotify?.(`Moved ${ids.length} screenshot${ids.length === 1 ? "" : "s"} to Trash`, ids);
     onChanged();
     await load();
   };

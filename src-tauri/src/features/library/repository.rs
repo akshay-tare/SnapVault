@@ -71,6 +71,16 @@ pub fn list_screenshots(conn: &Connection, filter: &ListFilter) -> AppResult<Lis
         );
     }
 
+    if let Some(from_ts) = filter.from_timestamp {
+        where_clauses.push("s.imported_at >= ?".to_string());
+        params_vec.push(from_ts.into());
+    }
+
+    if let Some(to_ts) = filter.to_timestamp {
+        where_clauses.push("s.imported_at < ?".to_string());
+        params_vec.push(to_ts.into());
+    }
+
     if let Some(ref q) = filter.query {
         let trimmed = q.trim();
         if !trimmed.is_empty() {

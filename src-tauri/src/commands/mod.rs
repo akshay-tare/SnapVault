@@ -993,3 +993,70 @@ pub fn auto_categorize_all(app: AppHandle, state: State<'_, AppState>) -> AppRes
     let _ = app.emit("library:changed", &lib.id);
     Ok(updated)
 }
+
+#[tauri::command]
+pub fn rename_tag(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    tag_id: String,
+    new_name: String,
+) -> AppResult<()> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    organization::rename_tag(&lib.conn, &tag_id, &new_name)?;
+    let _ = app.emit("library:changed", &lib.id);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn delete_tag(app: AppHandle, state: State<'_, AppState>, tag_id: String) -> AppResult<()> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    organization::delete_tag(&lib.conn, &tag_id)?;
+    let _ = app.emit("library:changed", &lib.id);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn get_trash_retention_days(state: State<'_, AppState>) -> AppResult<i64> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    let val: Option<String> = lib
+        .conn
+        .query_row(
+            "SELECT value_json FROM settings WHERE key = 'trash_retention_days'",
+            [],
+            |r| r.get(0),
+        )
+        .ok();
+    let days = val.and_then(|s| s.parse::<i64>().ok()).unwrap_or(30);
+    Ok(days)
+}
+
+#[tauri::command]
+pub fn set_trash_retention_days(state: State<'_, AppState>, days: i64) -> AppResult<i64> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    let clamped = if days <= 0 { 0 } else { days.clamp(1, 365) };
+    lib.conn.execute(
+        "INSERT INTO settings (key, value_json, schema_version, updated_at)
+         VALUES ('trash_retention_days', ?1, 1, ?2)
+         ON CONFLICT(key) DO UPDATE SET
+           value_json = excluded.value_json,
+           updated_at = excluded.updated_at",
+        rusqlite::params![clamped.to_string(), crate::infrastructure::database::now_unix_ms()],
+    )?;
+    Ok(clamped)
+}

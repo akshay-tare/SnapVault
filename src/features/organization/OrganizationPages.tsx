@@ -80,15 +80,38 @@ export function CategoriesPage({
 export function TagsPage({
   tags,
   onSelectTag,
+  onChanged,
+  onNotify,
 }: {
   tags: TagDto[];
   onSelectTag: (id: string) => void;
+  onChanged?: () => void;
+  onNotify?: (msg: string) => void;
 }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+
+  const handleRename = async (id: string) => {
+    const next = editDraft.trim();
+    if (!next) return;
+    await ipcClient.renameTag(id, next);
+    setEditingId(null);
+    setEditDraft("");
+    onNotify?.(`Renamed tag to "${next}"`);
+    onChanged?.();
+  };
+
+  const handleDelete = async (tag: TagDto) => {
+    await ipcClient.deleteTag(tag.id);
+    onNotify?.(`Removed tag "${tag.name}" (screenshots kept safe)`);
+    onChanged?.();
+  };
+
   return (
     <div className="flex h-full flex-col overflow-y-auto p-6">
       <h1 className="mb-1 text-xl font-semibold text-[var(--text-primary)]">Tags</h1>
       <p className="mb-5 text-xs text-[var(--text-secondary)]">
-        Removing a tag never deletes screenshots.
+        Rename or remove tags anytime. Your screenshots are never deleted.
       </p>
       {tags.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] py-16 text-center">
@@ -99,17 +122,78 @@ export function TagsPage({
           </p>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {tags.map((tag) => (
-            <button
+            <div
               key={tag.id}
-              type="button"
-              onClick={() => onSelectTag(tag.id)}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-3.5 py-1.5 text-sm text-[var(--text-primary)] hover:border-[var(--primary)] hover:bg-[var(--selected-bg)]"
+              className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3.5 py-2.5"
             >
-              <span>{tag.name}</span>
-              <span className="tabular text-xs text-[var(--text-muted)]">{tag.count}</span>
-            </button>
+              {editingId === tag.id ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleRename(tag.id);
+                  }}
+                  className="flex flex-1 items-center gap-1.5"
+                >
+                  <input
+                    type="text"
+                    autoFocus
+                    value={editDraft}
+                    onChange={(e) => setEditDraft(e.target.value)}
+                    className="h-7 flex-1 rounded border border-[var(--primary)] bg-[var(--canvas)] px-2 text-xs text-[var(--text-primary)]"
+                  />
+                  <button
+                    type="submit"
+                    className="h-7 rounded bg-[var(--primary)] px-2 text-xs font-medium text-[var(--primary-fg)]"
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(null)}
+                    className="h-7 rounded border border-[var(--border)] px-2 text-xs text-[var(--text-secondary)]"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTag(tag.id)}
+                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  >
+                    <span className="truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--primary)]">
+                      {tag.name}
+                    </span>
+                    <span className="tabular rounded-full bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+                      {tag.count}
+                    </span>
+                  </button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(tag.id);
+                        setEditDraft(tag.name);
+                      }}
+                      className="rounded px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                    >
+                      Rename
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDelete(tag)}
+                      aria-label={`Delete tag ${tag.name}`}
+                      className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger)]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           ))}
         </div>
       )}

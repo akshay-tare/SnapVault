@@ -69,6 +69,8 @@ export interface ListFilter {
   onlyTrashed?: boolean;
   hasQr?: boolean;
   hasOcr?: boolean;
+  fromTimestamp?: number;
+  toTimestamp?: number;
   sortBy?: "imported" | "captured" | "name" | "size" | "resolution" | "deleted";
   sortDir?: "asc" | "desc";
   limit?: number;

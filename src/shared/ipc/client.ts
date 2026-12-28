@@ -223,4 +223,13 @@ export const ipcClient = {
   cancelBatchOcr: () => invoke<void>("cancel_batch_ocr"),
 
   autoCategorizeAll: () => invoke<number>("auto_categorize_all"),
+
+  renameTag: (tagId: string, newName: string) =>
+    invoke<void>("rename_tag", { tagId, newName }),
+
+  deleteTag: (tagId: string) => invoke<void>("delete_tag", { tagId }),
+
+  getTrashRetentionDays: () => invoke<number>("get_trash_retention_days"),
+
+  setTrashRetentionDays: (days: number) => invoke<number>("set_trash_retention_days", { days }),
 };

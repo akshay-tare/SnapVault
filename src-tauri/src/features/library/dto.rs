@@ -73,6 +73,8 @@ pub struct ListFilter {
     pub only_trashed: Option<bool>,
     pub has_qr: Option<bool>,
     pub has_ocr: Option<bool>,
+    pub from_timestamp: Option<i64>,
+    pub to_timestamp: Option<i64>,
     pub sort_by: Option<String>,
     pub sort_dir: Option<String>,
     pub limit: Option<i64>,
