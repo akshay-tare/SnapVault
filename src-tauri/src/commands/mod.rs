@@ -159,48 +159,61 @@ pub fn get_library_counts(state: State<'_, AppState>) -> AppResult<LibraryCounts
 }
 
 #[tauri::command]
-pub fn get_image_data_url(
+pub async fn get_image_data_url(
     state: State<'_, AppState>,
     id: String,
     variant: String,
 ) -> AppResult<String> {
-    let guard = state
-        .active
-        .lock()
-        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
-    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    // 1. Lock Mutex ONLY for the fast SQLite path lookup, then release immediately
+    //    so concurrent UI queries and other thumbnails never block each other.
+    let (blob_path, thumb_path, format) = {
+        let guard = state
+            .active
+            .lock()
+            .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+        let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
 
-    let (blob_hash, format): (String, String) = lib
-        .conn
-        .query_row(
-            "SELECT blob_hash, format FROM screenshots WHERE id = ?1",
-            rusqlite::params![id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+        let (blob_hash, format): (String, String) = lib
+            .conn
+            .query_row(
+                "SELECT blob_hash, format FROM screenshots WHERE id = ?1",
+                rusqlite::params![id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map_err(|_| AppError::not_found("Screenshot not found."))?;
+
+        (
+            lib.paths.blob_abs_path(&blob_hash)?,
+            lib.paths.thumbnail_abs_path(&blob_hash, 512)?,
+            format,
         )
-        .map_err(|_| AppError::not_found("Screenshot not found."))?;
-
-    let blob_path = lib.paths.blob_abs_path(&blob_hash)?;
-    if !blob_path.exists() {
-        return Err(AppError::not_found("Managed image file is missing."));
-    }
-
-    let (target_path, mime) = if variant == "thumbnail" {
-        let thumb_path = lib.paths.thumbnail_abs_path(&blob_hash, 512)?;
-        if !thumb_path.exists() {
-            let _ = generate_thumbnail(&blob_path, &thumb_path, 512);
-        }
-        if thumb_path.exists() {
-            (thumb_path, "image/webp")
-        } else {
-            (blob_path, mime_for_format(&format))
-        }
-    } else {
-        (blob_path, mime_for_format(&format))
     };
 
-    let bytes = std::fs::read(&target_path)?;
-    let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
-    Ok(format!("data:{mime};base64,{encoded}"))
+    // 2. Perform all disk I/O, decoding, thumbnailing, and base64 on a blocking worker thread
+    tauri::async_runtime::spawn_blocking(move || {
+        if !blob_path.exists() {
+            return Err(AppError::not_found("Managed image file is missing."));
+        }
+
+        let (target_path, mime) = if variant == "thumbnail" {
+            if !thumb_path.exists() {
+                let _ = generate_thumbnail(&blob_path, &thumb_path, 512);
+            }
+            if thumb_path.exists() {
+                (thumb_path, "image/webp")
+            } else {
+                (blob_path, mime_for_format(&format))
+            }
+        } else {
+            (blob_path, mime_for_format(&format))
+        };
+
+        let bytes = std::fs::read(&target_path)?;
+        let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+        Ok(format!("data:{mime};base64,{encoded}"))
+    })
+    .await
+    .map_err(|_| AppError::internal("Image worker task failed."))?
 }
 
 fn mime_for_format(format: &str) -> &'static str {

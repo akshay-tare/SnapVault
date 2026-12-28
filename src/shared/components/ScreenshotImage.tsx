@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
 
@@ -18,10 +18,36 @@ export function ScreenshotImage({
   className = "h-full w-full object-contain",
 }: ScreenshotImageProps) {
   const key = `${id}:${variant}`;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(variant === "original" || imageCache.has(key));
   const [src, setSrc] = useState<string | null>(() => imageCache.get(key) ?? null);
   const [failed, setFailed] = useState(false);
 
+  // Lazy-load thumbnails only when near the visible viewport
   useEffect(() => {
+    if (visible) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return;
     if (!isTauriRuntime()) {
       setFailed(true);
       return;
@@ -55,18 +81,26 @@ export function ScreenshotImage({
     return () => {
       cancelled = true;
     };
-  }, [id, key, variant]);
+  }, [id, key, variant, visible]);
 
   if (failed) {
     return (
-      <div className="flex h-full w-full items-center justify-center text-[var(--text-muted)]">
+      <div
+        ref={containerRef}
+        className="flex h-full w-full items-center justify-center text-[var(--text-muted)]"
+      >
         <ImageOff className="h-6 w-6" aria-label="Image unavailable" />
       </div>
     );
   }
 
   if (!src) {
-    return <div className="h-full w-full animate-pulse bg-[var(--surface-hover)]" />;
+    return (
+      <div
+        ref={containerRef}
+        className="h-full w-full animate-pulse bg-[var(--surface-hover)]"
+      />
+    );
   }
 
   return <img src={src} alt={alt} className={className} draggable={false} />;

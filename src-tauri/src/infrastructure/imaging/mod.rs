@@ -76,11 +76,15 @@ pub fn generate_thumbnail(source_blob: &Path, dest_thumb: &Path, max_edge: u32) 
 
     let thumb = img.resize(max_edge, max_edge, FilterType::Triangle);
 
-    let tmp = dest_thumb.with_extension("webp.part");
+    let tmp = dest_thumb.with_extension(format!("{}.webp.part", uuid::Uuid::new_v4()));
     thumb
         .save_with_format(&tmp, ImageFormat::WebP)
         .map_err(|e| AppError::internal(format!("Failed to write thumbnail: {e}")))?;
-    fs::rename(&tmp, dest_thumb)?;
+    if !dest_thumb.exists() {
+        let _ = fs::rename(&tmp, dest_thumb);
+    } else {
+        let _ = fs::remove_file(&tmp);
+    }
     Ok(())
 }
 
