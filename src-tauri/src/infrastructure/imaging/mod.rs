@@ -83,3 +83,37 @@ pub fn generate_thumbnail(source_blob: &Path, dest_thumb: &Path, max_edge: u32) 
     fs::rename(&tmp, dest_thumb)?;
     Ok(())
 }
+
+/// Computes a 64-bit perceptual difference hash (dHash) returned as 16 lowercase hex chars.
+/// Fast, deterministic, and uses zero external crates.
+pub fn compute_dhash(image_path: &Path) -> AppResult<String> {
+    let img = ImageReader::open(image_path)
+        .map_err(|_| AppError::decode_failed("Could not open image for perceptual hash."))?
+        .with_guessed_format()
+        .map_err(|_| AppError::decode_failed("Could not detect image format for perceptual hash."))?
+        .decode()
+        .map_err(|_| AppError::decode_failed("Failed to decode image for perceptual hash."))?;
+
+    let small = img
+        .grayscale()
+        .resize_exact(9, 8, FilterType::Triangle)
+        .to_luma8();
+
+    let mut hash: u64 = 0;
+    for y in 0..8 {
+        for x in 0..8 {
+            let left = small.get_pixel(x, y)[0];
+            let right = small.get_pixel(x + 1, y)[0];
+            if left > right {
+                hash |= 1u64 << (y * 8 + x);
+            }
+        }
+    }
+    Ok(format!("{hash:016x}"))
+}
+
+pub fn hamming_distance_hex(a: &str, b: &str) -> Option<u32> {
+    let ha = u64::from_str_radix(a, 16).ok()?;
+    let hb = u64::from_str_radix(b, 16).ok()?;
+    Some((ha ^ hb).count_ones())
+}

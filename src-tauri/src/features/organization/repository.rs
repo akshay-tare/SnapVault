@@ -210,3 +210,60 @@ pub fn add_to_collection(conn: &Connection, collection_id: &str, screenshot_ids:
     }
     Ok(added)
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SmartCollectionDto {
+    pub id: String,
+    pub name: String,
+    pub filter_json: String,
+    pub created_at: i64,
+}
+
+pub fn list_smart_collections(conn: &Connection) -> AppResult<Vec<SmartCollectionDto>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, name, filter_json, created_at FROM smart_collections ORDER BY LOWER(name) ASC",
+    )?;
+    let rows = stmt.query_map([], |r| {
+        Ok(SmartCollectionDto {
+            id: r.get(0)?,
+            name: r.get(1)?,
+            filter_json: r.get(2)?,
+            created_at: r.get(3)?,
+        })
+    })?;
+    let mut out = Vec::new();
+    for r in rows {
+        out.push(r?);
+    }
+    Ok(out)
+}
+
+pub fn create_smart_collection(
+    conn: &Connection,
+    name: &str,
+    filter_json: &str,
+) -> AppResult<SmartCollectionDto> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::invalid_input("Smart collection name cannot be empty."));
+    }
+    let id = Uuid::new_v4().to_string();
+    let now = now_unix_ms();
+    conn.execute(
+        "INSERT INTO smart_collections (id, name, filter_json, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?4)",
+        params![id, trimmed, filter_json, now],
+    )?;
+    Ok(SmartCollectionDto {
+        id,
+        name: trimmed.to_string(),
+        filter_json: filter_json.to_string(),
+        created_at: now,
+    })
+}
+
+pub fn delete_smart_collection(conn: &Connection, id: &str) -> AppResult<()> {
+    conn.execute("DELETE FROM smart_collections WHERE id = ?1", params![id])?;
+    Ok(())
+}

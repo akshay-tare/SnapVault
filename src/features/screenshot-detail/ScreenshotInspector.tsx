@@ -7,6 +7,7 @@ import {
   ExternalLink,
   HardDrive,
   Maximize2,
+  Pencil,
   Plus,
   QrCode,
   RefreshCw,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { ScreenshotImage } from "@/shared/components/ScreenshotImage";
+import { ScreenshotEditorModal } from "./ScreenshotEditorModal";
 import { ipcClient, isTauriRuntime } from "@/shared/ipc/client";
 import type { CategoryDto, ScreenshotDetail } from "@/shared/ipc/types";
 import { formatDateTime, formatFileSize } from "@/shared/lib/format";
@@ -51,6 +53,7 @@ export function ScreenshotInspector({
   const [savingCorrection, setSavingCorrection] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
   const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -441,6 +444,14 @@ export function ScreenshotInspector({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setEditorOpen(true)}
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                >
+                  <Pencil className="h-4 w-4" />
+                  Edit copy / redact
+                </button>
+                <button
+                  type="button"
                   onClick={() => void handleExportImage()}
                   className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                 >
@@ -620,6 +631,16 @@ export function ScreenshotInspector({
         onConfirm={() => void confirmPurgeSingle()}
         onCancel={() => setConfirmPurgeOpen(false)}
       />
+
+      {editorOpen && detail && (
+        <ScreenshotEditorModal
+          screenshotId={detail.summary.id}
+          filename={detail.summary.displayName}
+          onClose={() => setEditorOpen(false)}
+          onSaved={onChanged}
+          onNotify={notify}
+        />
+      )}
     </aside>
   );
 }

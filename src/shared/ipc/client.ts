@@ -192,4 +192,29 @@ export const ipcClient = {
 
   importImageBytes: (filename: string, dataBase64: string) =>
     invoke<ImportBatchResult>("import_image_bytes", { filename, dataBase64 }),
+
+  listSimilarGroups: (maxDistance?: number) =>
+    invoke<
+      {
+        anchorHash: string;
+        maxDistance: number;
+        itemCount: number;
+        items: import("./types").ScreenshotSummary[];
+      }[]
+    >("list_similar_groups", { maxDistance }),
+
+  listSmartCollections: () =>
+    invoke<{ id: string; name: string; filterJson: string; createdAt: number }[]>(
+      "list_smart_collections",
+    ),
+
+  createSmartCollection: (name: string, filterJson: string) =>
+    invoke<{ id: string; name: string; filterJson: string; createdAt: number }>(
+      "create_smart_collection",
+      { name, filterJson },
+    ),
+
+  deleteSmartCollection: (id: string) => invoke<void>("delete_smart_collection", { id }),
+
+  captureScreen: () => invoke<ImportBatchResult>("capture_screen"),
 };

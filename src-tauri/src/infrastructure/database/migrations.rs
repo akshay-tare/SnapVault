@@ -34,9 +34,14 @@ const MIGRATIONS: &[Migration] = &[
         name: "0005_settings_and_imports",
         sql: include_str!("../../../migrations/0005_settings_and_imports.sql"),
     },
+    Migration {
+        version: 6,
+        name: "0006_m4_features",
+        sql: include_str!("../../../migrations/0006_m4_features.sql"),
+    },
 ];
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 5;
+pub const CURRENT_SCHEMA_VERSION: i64 = 6;
 
 pub fn run_migrations(conn: &mut Connection) -> AppResult<i64> {
     conn.execute_batch(

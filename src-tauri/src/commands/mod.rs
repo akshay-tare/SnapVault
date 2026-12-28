@@ -812,3 +812,101 @@ pub fn import_image_bytes(
     let _ = app.emit("library:changed", &lib.id);
     Ok(result)
 }
+
+#[tauri::command]
+pub fn list_similar_groups(
+    state: State<'_, AppState>,
+    max_distance: Option<u32>,
+) -> AppResult<Vec<crate::features::duplicates::SimilarGroupDto>> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    duplicates::list_similar_groups(&lib.conn, &lib.paths, max_distance.unwrap_or(8).min(24))
+}
+
+#[tauri::command]
+pub fn list_smart_collections(
+    state: State<'_, AppState>,
+) -> AppResult<Vec<crate::features::organization::SmartCollectionDto>> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    organization::list_smart_collections(&lib.conn)
+}
+
+#[tauri::command]
+pub fn create_smart_collection(
+    state: State<'_, AppState>,
+    name: String,
+    filter_json: String,
+) -> AppResult<crate::features::organization::SmartCollectionDto> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    organization::create_smart_collection(&lib.conn, &name, &filter_json)
+}
+
+#[tauri::command]
+pub fn delete_smart_collection(state: State<'_, AppState>, id: String) -> AppResult<()> {
+    let guard = state
+        .active
+        .lock()
+        .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+    let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+    organization::delete_smart_collection(&lib.conn, &id)
+}
+
+#[tauri::command]
+pub fn capture_screen(app: AppHandle, state: State<'_, AppState>) -> AppResult<ImportBatchResult> {
+    #[cfg(target_os = "windows")]
+    {
+        let tmp_dir = std::env::temp_dir().join("snapvault-capture");
+        std::fs::create_dir_all(&tmp_dir)?;
+        let out_path = tmp_dir.join(format!("capture-{}.png", uuid::Uuid::new_v4()));
+        let ps_path = out_path.to_string_lossy().replace('\'', "''");
+        let script = format!(
+            "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \
+             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \
+             $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height); \
+             $g = [System.Drawing.Graphics]::FromImage($bmp); \
+             $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); \
+             $bmp.Save('{ps_path}', [System.Drawing.Imaging.ImageFormat]::Png); \
+             $g.Dispose(); $bmp.Dispose();"
+        );
+        let status = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", &script])
+            .status()
+            .map_err(|_| AppError::internal("Failed to launch screen capture helper."))?;
+        if !status.success() || !out_path.exists() {
+            return Err(AppError::internal("Screen capture failed."));
+        }
+
+        let mut guard = state
+            .active
+            .lock()
+            .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+        let lib = guard.as_mut().ok_or_else(AppError::library_not_initialized)?;
+        let res = imports::import_files(
+            &mut lib.conn,
+            &lib.paths,
+            &[out_path.to_string_lossy().to_string()],
+            "manual",
+        );
+        let _ = std::fs::remove_file(&out_path);
+        let result = res?;
+        let _ = app.emit("library:changed", &lib.id);
+        return Ok(result);
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (app, state);
+        Err(AppError::internal("Direct screen capture is currently implemented for Windows."))
+    }
+}

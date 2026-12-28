@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
+  Camera,
   Clock,
   Copy,
   FileText,
@@ -418,6 +419,17 @@ export function App() {
     }
   };
 
+  const handleCapture = async () => {
+    if (!isTauriRuntime()) return;
+    try {
+      const res = await ipcClient.captureScreen();
+      showToast(res.accepted > 0 ? "Screen captured into library" : "Capture completed");
+      dispatch(bumpRefresh());
+    } catch {
+      showToast("Screen capture failed.");
+    }
+  };
+
   if (booting) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-[var(--canvas)] text-sm text-[var(--text-secondary)]">
@@ -610,6 +622,15 @@ export function App() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCapture()}
+            title="Capture primary screen"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+          >
+            <Camera className="h-4 w-4" />
+            Capture
+          </button>
           <button
             type="button"
             onClick={() => void handleImport()}
