@@ -4,9 +4,9 @@
 
 # SnapVault User Guide
 
-### Everything you need to organize, search, and protect your screenshots — effortlessly.
+### Search every word **inside** your screenshots — 100% private and offline.
 
-*100% private · 100% offline · Zero accounts or cloud uploads*
+*Offline OCR · Instant search · Auto-sorting · Zero accounts or cloud uploads*
 
 </div>
 

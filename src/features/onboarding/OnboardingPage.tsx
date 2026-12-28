@@ -86,7 +86,7 @@ export function OnboardingPage({
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">SnapVault</h1>
             <p className="text-xs text-[var(--text-secondary)]">
-              Organize and search screenshots on your device.
+              Search the text inside your screenshots — privately on your device.
             </p>
           </div>
         </div>

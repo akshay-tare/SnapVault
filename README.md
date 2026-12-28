@@ -4,14 +4,15 @@
 
 # SnapVault
 
-### Find any screenshot in seconds — completely private and offline on your computer.
+### Find any screenshot in seconds by the text **inside** it — 100% private and offline.
 
-Turn cluttered folders of screenshots into a fast, organized, searchable personal library.  
+SnapVault uses **built-in offline text recognition (OCR)** to turn your cluttered screenshot folders into a fast, searchable personal library. Search error messages, receipts, code, notes, and chats — even when the filename is just `Screenshot (482).png`.  
 **No account. No cloud upload. No tracking.**
 
 <p>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows-345CF4?style=flat-square" />
-  <img alt="Privacy" src="https://img.shields.io/badge/privacy-100%25_offline-166534?style=flat-square" />
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-345CF4?style=flat-square" />
+  <img alt="OCR" src="https://img.shields.io/badge/OCR-100%25_offline-7C3AED?style=flat-square" />
+  <img alt="Privacy" src="https://img.shields.io/badge/privacy-zero_cloud-166534?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-345CF4?style=flat-square" />
 </p>
@@ -31,6 +32,17 @@ Turn cluttered folders of screenshots into a fast, organized, searchable persona
 Screenshots pile up fast — receipts, error messages, designs, notes, QR codes, and chats — usually named something useless like `Screenshot (482).png`.
 
 **SnapVault** gives every screenshot a permanent, searchable home right on your computer so you can find what you saw in seconds, without ever uploading your personal images to the internet.
+
+---
+
+## 🔥 Superpower: Offline OCR (Text Inside Screenshots)
+
+Most screenshot apps only search filenames. **SnapVault reads the actual words inside your screenshots — completely offline on your computer.**
+
+- **One-click `Scan all text`** — Extract text from hundreds of screenshots in the background with a live progress bar and pause/stop control.
+- **Side-by-side workspace** — View your screenshot next to the detected text, edit typos (while keeping the original safe), copy with one click, or export to `.txt`.
+- **Full-screen reader** — Expand either the screenshot or its detected text to full screen for effortless reading.
+- **Instant search & auto-sorting** — Every scanned word is indexed immediately for `Ctrl + K` search and automatic sorting into **Receipts**, **Errors**, **Code**, **Charts**, and more.
 
 ---
 

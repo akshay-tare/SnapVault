@@ -657,7 +657,7 @@ export function App() {
               dispatch(setSearchQuery(e.target.value));
               if (!isGalleryRoute) setRoute("all");
             }}
-            placeholder="Search screenshots ( Ctrl + K )"
+            placeholder="Search screenshots & text inside them ( Ctrl + K )"
             aria-label="Search screenshots"
             className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] pl-9 pr-8 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:bg-[var(--canvas)]"
           />
