@@ -827,16 +827,57 @@ pub fn import_image_bytes(
 }
 
 #[tauri::command]
-pub fn list_similar_groups(
+pub async fn list_similar_groups(
     state: State<'_, AppState>,
     max_distance: Option<u32>,
 ) -> AppResult<Vec<crate::features::duplicates::SimilarGroupDto>> {
+    let dist = max_distance.unwrap_or(8).min(24);
+
+    // 1. Fetch unhashed blob paths under a short lock and release immediately
+    let unhashed: Vec<(String, PathBuf)> = {
+        let guard = state
+            .active
+            .lock()
+            .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
+        let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
+        let mut stmt = lib
+            .conn
+            .prepare("SELECT hash FROM blobs WHERE state = 'ready' AND phash IS NULL LIMIT 200")?;
+        let hashes: Vec<String> = stmt
+            .query_map([], |r| r.get(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        hashes
+            .into_iter()
+            .filter_map(|h| lib.paths.blob_abs_path(&h).ok().map(|p| (h, p)))
+            .collect()
+    };
+
+    // 2. Compute perceptual dHashes on a blocking worker thread OUTSIDE the SQLite lock
+    let computed: Vec<(String, String)> = tauri::async_runtime::spawn_blocking(move || {
+        let mut out = Vec::new();
+        for (hash, path) in unhashed {
+            if let Ok(phash) = crate::infrastructure::imaging::compute_dhash(&path) {
+                out.push((hash, phash));
+            }
+        }
+        out
+    })
+    .await
+    .map_err(|_| AppError::internal("Perceptual hash worker task failed."))?;
+
+    // 3. Persist computed hashes and group under a fast lock
     let guard = state
         .active
         .lock()
         .map_err(|_| AppError::internal("Application state lock was poisoned."))?;
     let lib = guard.as_ref().ok_or_else(AppError::library_not_initialized)?;
-    duplicates::list_similar_groups(&lib.conn, &lib.paths, max_distance.unwrap_or(8).min(24))
+    for (hash, phash) in computed {
+        let _ = lib.conn.execute(
+            "UPDATE blobs SET phash = ?1 WHERE hash = ?2",
+            rusqlite::params![phash, hash],
+        );
+    }
+    duplicates::list_similar_groups(&lib.conn, &lib.paths, dist)
 }
 
 #[tauri::command]
